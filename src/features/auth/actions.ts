@@ -24,7 +24,7 @@ import {
 
 export type AuthActionResult = { error: string };
 
-// `redirectTo` comes from a query param (?redirect=) that middleware.ts sets,
+// `redirectTo` comes from a query param (?redirect=) that proxy.ts sets,
 // but anyone can put anything there — e.g. a link to this app's own real
 // /sign-in page with ?redirect=https://evil.example. Only ever redirecting to
 // a same-site path (starts with a single "/", never "//" or "/\", both of

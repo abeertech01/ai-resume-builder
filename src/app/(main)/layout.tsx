@@ -12,7 +12,7 @@ export default async function Layout({
   const session = await getCurrentSession();
 
   // Anonymous visitors reach this layout only via /editor (see
-  // middleware.ts's publicRoutes) to use their free-tier resume, stored
+  // proxy.ts's publicRoutes) to use their free-tier resume, stored
   // in the browser rather than the DB. Every other route under (main)
   // still requires a session and redirects for itself — this layout no
   // longer enforces that centrally.

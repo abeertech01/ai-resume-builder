@@ -5,7 +5,7 @@ interface PageProps {
 }
 
 export default async function Page({ searchParams }: PageProps) {
-  // Set by middleware.ts when it sends a logged-out visitor here from a
+  // Set by proxy.ts when it sends a logged-out visitor here from a
   // protected page, so they land back where they meant to go after logging
   // in instead of always on /resumes.
   const { redirect } = await searchParams;
