@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
-import type { User } from "@/generated/prisma";
+import type { User } from "@/generated/prisma/client";
 import { SESSION_COOKIE_NAME } from "./constants";
 
 export { SESSION_COOKIE_NAME };

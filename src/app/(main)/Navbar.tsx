@@ -6,7 +6,7 @@ import logo from "@/assets/logo.png";
 import { CreditCard, LogOut, Trash2 } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
 import { logOut } from "@/features/auth/actions";
-import type { User } from "@/generated/prisma";
+import type { User } from "@/generated/prisma/client";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
