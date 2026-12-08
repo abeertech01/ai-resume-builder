@@ -6,6 +6,11 @@ const nextConfig: NextConfig = {
       bodySizeLimit: "4mb",
     },
   },
+  // Next 16 logs every Server Action call with its arguments in dev, which
+  // would print passwords from the sign-in, sign-up and delete-account forms.
+  logging: {
+    serverFunctions: false,
+  },
   images: {
     remotePatterns: [
       {
