@@ -18,6 +18,7 @@ import { SubscriptionLevel } from "@/lib/subscription";
 import { saveResume } from "../editor/actions";
 import { createCheckoutSession } from "@/components/premium/actions";
 import { env } from "@/env";
+import useIsClient from "@/hooks/useIsClient";
 
 interface LocalResumeSyncProps {
   subscriptionLevel: SubscriptionLevel;
@@ -36,13 +37,25 @@ interface LocalResumeSyncProps {
 //   silently doing anything — upgrade (to make room and keep both),
 //   replace an existing resume, or leave the local copy alone and decide
 //   later.
-export default function LocalResumeSync({
+export default function LocalResumeSync(props: LocalResumeSyncProps) {
+  // localStorage only exists in the browser. Rendering nothing until then
+  // keeps the first render identical to the server's HTML.
+  const isClient = useIsClient();
+
+  if (!isClient) return null;
+
+  return <LocalResumeSyncInBrowser {...props} />;
+}
+
+function LocalResumeSyncInBrowser({
   subscriptionLevel,
   canImport,
   existingResumes,
 }: LocalResumeSyncProps) {
   const router = useRouter();
-  const [localResume, setLocalResume] = useState<ResumeValues | null>(null);
+  const [localResume, setLocalResume] = useState<ResumeValues | null>(() =>
+    readLocalResume(),
+  );
   const [dismissed, setDismissed] = useState(false);
   const [isWorking, setIsWorking] = useState(false);
 
@@ -57,13 +70,10 @@ export default function LocalResumeSync({
     if (attempted.current) return;
     attempted.current = true;
 
-    const stored = readLocalResume();
-    if (!stored) return;
-
-    if (canImport) {
-      importResume(stored, undefined);
-    } else {
-      setLocalResume(stored);
+    // With room left under the plan, import silently. Otherwise the card
+    // below lets the user choose.
+    if (localResume && canImport) {
+      importResume(localResume, undefined);
     }
     // Only ever run once, right after this page mounts post-authentication.
     // eslint-disable-next-line react-hooks/exhaustive-deps
