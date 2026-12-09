@@ -21,7 +21,7 @@
    - ✅ Then: `npm update` for minor and patch versions, `npm audit` down to 0 (three vulnerable nested packages pinned with `overrides` in `package.json`), merged into `dev`. The Vercel preview test was skipped.
    - Not upgraded: ESLint stays on 9, because `eslint-plugin-react`, `eslint-plugin-jsx-a11y` and `eslint-plugin-import` (bundled in `eslint-config-next`) don't support ESLint 10 yet.
    - ✅ Follow-up: fixed the 5 places flagged by `react-hooks/set-state-in-effect` and turned the rule back on in `eslint.config.mjs`.
-3. **Use the same plan names in the app and in Stripe.** The app calls the plans "Premium" (3 resumes) and "Premium Plus" (unlimited), but the Stripe products are named "Pro" and "Pro Plus". Customers see the Stripe names on the checkout page, in the customer portal, and on invoices and receipts, so they see two different names for the same plan. The code is mixed too: the levels are `pro` / `pro_plus` (`src/lib/subscription.ts`) and the env vars are `NEXT_PUBLIC_STRIPE_PRICE_ID_PRO_MONTHLY` / `..._PRO_PLUS_MONTHLY`, while `planNames` in `src/app/(main)/billing/page.tsx` maps them to the Premium names. Pick one pair of names. Renaming the Stripe products (test and live) fixes what customers see without any code change; renaming the code identifiers is optional.
+3. ✅ **Use the same plan names in the app and in Stripe.** The plans are now "Premium" and "Premium Plus" everywhere: the Stripe product names (which customers see at checkout, in the customer portal, and on invoices), the text in the app, the plan levels in the code (`premium` / `premium_plus`), and the price ID env vars (`NEXT_PUBLIC_STRIPE_PRICE_ID_PREMIUM_MONTHLY` / `..._PREMIUM_PLUS_MONTHLY`, also renamed on Vercel).
 
 ## Existing Problems
 
