@@ -46,7 +46,7 @@ const ResumeItem: FC<ComponentProps> = ({ resume }) => {
   const editorHref = `/editor?resumeId=${resume.id}&step=${getStepToOpen(resume)}`;
 
   return (
-    <div className="group hover:border-border bg-secondary relative rounded-lg border border-transparent p-3 transition-colors">
+    <div className="group relative rounded-lg border border-transparent bg-secondary p-3 transition-colors hover:border-border">
       <div className="space-y-3">
         <Link
           href={editorHref}
@@ -58,11 +58,11 @@ const ResumeItem: FC<ComponentProps> = ({ resume }) => {
           {resume.description ? (
             <p className="line-clamp-2 text-sm">{resume.description}</p>
           ) : (
-            <p className="text-muted-foreground text-sm">
+            <p className="text-sm text-muted-foreground">
               No description added
             </p>
           )}
-          <p className="text-muted-foreground text-xs">
+          <p className="text-xs text-muted-foreground">
             {wasUpdated ? "Updated" : "Created"} on{" "}
             {formatDate(resume.updatedAt, "MM d, yyyy h:mm a")}
           </p>

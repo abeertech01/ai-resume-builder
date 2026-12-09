@@ -1,8 +1,5 @@
 import useDebounce from "@/hooks/useDebounce";
-import {
-  LocalPhotoTooLargeError,
-  writeLocalResume,
-} from "@/lib/localResume";
+import { LocalPhotoTooLargeError, writeLocalResume } from "@/lib/localResume";
 import { fileReplacer } from "@/lib/utils";
 import { ResumeValues } from "@/lib/validation";
 import { useEffect, useState } from "react";

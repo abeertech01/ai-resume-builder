@@ -45,13 +45,13 @@ export default function SignInForm({ redirectTo }: SignInFormProps) {
     <div className="w-full max-w-md space-y-6">
       <div className="space-y-1.5 text-center">
         <h1 className="font-heading text-2xl font-semibold">Log in</h1>
-        <p className="text-muted-foreground text-sm">
+        <p className="text-sm text-muted-foreground">
           Welcome back, enter your details
         </p>
       </div>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3">
-          {error && <p className="text-destructive text-sm">{error}</p>}
+          {error && <p className="text-sm text-destructive">{error}</p>}
           <FormField
             control={form.control}
             name="email"
@@ -83,7 +83,7 @@ export default function SignInForm({ redirectTo }: SignInFormProps) {
           </Button>
         </form>
       </Form>
-      <p className="text-muted-foreground text-center text-sm">
+      <p className="text-center text-sm text-muted-foreground">
         Don&apos;t have an account?{" "}
         <Link href="/sign-up" className="underline">
           Sign up

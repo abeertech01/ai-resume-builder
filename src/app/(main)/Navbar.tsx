@@ -57,8 +57,8 @@ export default function Navbar({ user }: NavbarProps) {
           <ThemeToggle />
           {user ? (
             <DropdownMenu>
-              <DropdownMenuTrigger className="focus-visible:ring-ring rounded-full focus-visible:ring-2 focus-visible:outline-none">
-                <div className="bg-primary text-primary-foreground flex size-[35px] items-center justify-center rounded-full text-sm font-medium">
+              <DropdownMenuTrigger className="rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+                <div className="flex size-[35px] items-center justify-center rounded-full bg-primary text-sm font-medium text-primary-foreground">
                   {initials}
                 </div>
               </DropdownMenuTrigger>
@@ -66,7 +66,7 @@ export default function Navbar({ user }: NavbarProps) {
                 <DropdownMenuLabel className="flex flex-col truncate">
                   <span className="truncate">{displayName}</span>
                   {displayName !== user.email && (
-                    <span className="text-muted-foreground truncate text-xs font-normal">
+                    <span className="truncate text-xs font-normal text-muted-foreground">
                       {user.email}
                     </span>
                   )}

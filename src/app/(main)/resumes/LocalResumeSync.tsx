@@ -134,7 +134,7 @@ export default function LocalResumeSync({
           {subscriptionLevel} plan is already at its resume limit.
         </CardDescription>
       </CardHeader>
-      <CardContent className="text-muted-foreground text-sm">
+      <CardContent className="text-sm text-muted-foreground">
         Upgrade to make room and keep both, replace{" "}
         {subscriptionLevel === "pro"
           ? "your least recently updated resume"

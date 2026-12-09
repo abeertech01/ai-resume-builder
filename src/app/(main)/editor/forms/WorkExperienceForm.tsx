@@ -109,7 +109,7 @@ export default function WorkExperienceForm({
     <div className="mx-auto max-w-xl space-y-6">
       <div className="space-y-1.5 text-center">
         <h2 className="font-heading text-2xl font-semibold">Work Experience</h2>
-        <p className="text-muted-foreground text-sm">
+        <p className="text-sm text-muted-foreground">
           Add as many work experiences as you like
         </p>
       </div>
@@ -183,7 +183,7 @@ function WorkExperienceItem({
   return (
     <div
       className={cn(
-        "bg-background space-y-3 rounded-md border p-3",
+        "space-y-3 rounded-md border bg-background p-3",
         isDragging && "relative z-50 cursor-grabbing shadow-xl",
       )}
       ref={setNodeRef}
@@ -196,7 +196,7 @@ function WorkExperienceItem({
         <span className="font-semibold">Work experience {index + 1}</span>
         <GripHorizontal
           className={cn(
-            "text-muted-foreground size-5 cursor-grab focus:outline-none",
+            "size-5 cursor-grab text-muted-foreground focus:outline-none",
             isDragging && "cursor-grabbing",
           )}
           {...attributes}

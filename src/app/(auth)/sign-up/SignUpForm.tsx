@@ -49,7 +49,7 @@ export default function SignUpForm({ fromEditor }: SignUpFormProps) {
         <h1 className="font-heading text-2xl font-semibold">
           Create an account
         </h1>
-        <p className="text-muted-foreground text-sm">
+        <p className="text-sm text-muted-foreground">
           {fromEditor
             ? "Sign up to save your resume — it's already built and will be added to your account automatically."
             : "Start building your resume for free"}
@@ -57,7 +57,7 @@ export default function SignUpForm({ fromEditor }: SignUpFormProps) {
       </div>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3">
-          {error && <p className="text-destructive text-sm">{error}</p>}
+          {error && <p className="text-sm text-destructive">{error}</p>}
           <div className="grid grid-cols-2 gap-3">
             <FormField
               control={form.control}
@@ -117,7 +117,7 @@ export default function SignUpForm({ fromEditor }: SignUpFormProps) {
           </Button>
         </form>
       </Form>
-      <p className="text-muted-foreground text-center text-sm">
+      <p className="text-center text-sm text-muted-foreground">
         Already have an account?{" "}
         <Link href="/sign-in" className="underline">
           Log in
