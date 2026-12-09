@@ -23,10 +23,6 @@ const eslintConfig = defineConfig([
           ignoreRestSiblings: true,
         },
       ],
-      // New in eslint-config-next 16. Flags 5 existing setState-in-effect
-      // patterns; turned off to keep the Next 16 upgrade focused.
-      // TODO: fix those 5 places, then remove this line.
-      "react-hooks/set-state-in-effect": "off",
     },
   },
 ]);
