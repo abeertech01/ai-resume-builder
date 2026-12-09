@@ -51,7 +51,7 @@ const GenerateWorkExperienceButton: FC<ComponentProps> = ({
         type="button"
         onClick={() => {
           if (!canUseAITools(subscriptionLevel)) {
-            premiumModal.openFor("pro");
+            premiumModal.openFor("premium");
             return;
           }
           setShowInputDialog(true);

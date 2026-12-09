@@ -33,7 +33,7 @@ const PremiumModal = ({ isLoggedIn }: PremiumModalProps) => {
 
   // When only Premium Plus unlocks what the user tried to use, offering
   // plain Premium next to it would be misleading, so it's left out.
-  const onlyPremiumPlus = minimumPlan === "pro_plus";
+  const onlyPremiumPlus = minimumPlan === "premium_plus";
 
   const [loading, setLoading] = useState(false);
 
@@ -95,7 +95,7 @@ const PremiumModal = ({ isLoggedIn }: PremiumModalProps) => {
                     <Button
                       onClick={() =>
                         handlePremiumClick(
-                          env.NEXT_PUBLIC_STRIPE_PRICE_ID_PRO_MONTHLY,
+                          env.NEXT_PUBLIC_STRIPE_PRICE_ID_PREMIUM_MONTHLY,
                         )
                       }
                       disabled={loading}
@@ -135,7 +135,7 @@ const PremiumModal = ({ isLoggedIn }: PremiumModalProps) => {
                   variant={"premium"}
                   onClick={() =>
                     handlePremiumClick(
-                      env.NEXT_PUBLIC_STRIPE_PRICE_ID_PRO_PLUS_MONTHLY,
+                      env.NEXT_PUBLIC_STRIPE_PRICE_ID_PREMIUM_PLUS_MONTHLY,
                     )
                   }
                   disabled={loading}

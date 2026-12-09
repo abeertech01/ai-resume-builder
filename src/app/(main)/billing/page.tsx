@@ -18,8 +18,8 @@ export const metadata: Metadata = {
 // The same names the premium modal uses, rather than the Stripe product name.
 const planNames: Record<SubscriptionLevel, string> = {
   free: "Free",
-  pro: "Premium",
-  pro_plus: "Premium Plus",
+  premium: "Premium",
+  premium_plus: "Premium Plus",
 };
 
 export default async function Page() {

@@ -73,8 +73,8 @@ async function changeExistingSubscription(
   priceId: string,
 ) {
   const isUpgrade =
-    currentLevel === "pro" &&
-    priceId === env.NEXT_PUBLIC_STRIPE_PRICE_ID_PRO_PLUS_MONTHLY;
+    currentLevel === "premium" &&
+    priceId === env.NEXT_PUBLIC_STRIPE_PRICE_ID_PREMIUM_PLUS_MONTHLY;
 
   // Same plan again, or a downgrade: nothing to buy. The billing page is
   // where they manage the plan they have.

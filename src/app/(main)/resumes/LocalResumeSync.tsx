@@ -30,10 +30,10 @@ interface LocalResumeSyncProps {
 // reconcile whatever free-tier resume the user built anonymously in this
 // browser with their account.
 //
-// - pro_plus never lands here at all: it's always unlimited, so canImport
+// - premium_plus never lands here at all: it's always unlimited, so canImport
 //   is always true and the import below is silent.
-// - free/pro with room left under their plan: also silent, same as above.
-// - free/pro already at their resume cap: shown three choices instead of
+// - free/premium with room left under their plan: also silent, same as above.
+// - free/premium already at their resume cap: shown three choices instead of
 //   silently doing anything — upgrade (to make room and keep both),
 //   replace an existing resume, or leave the local copy alone and decide
 //   later.
@@ -130,7 +130,7 @@ function LocalResumeSyncInBrowser({
 
   // "Last" = least recently updated, since existingResumes is fetched
   // ordered by updatedAt desc. Free tier only ever has one resume at its
-  // cap, so this is unambiguous there; for pro (cap of 3), this picks
+  // cap, so this is unambiguous there; for premium (cap of 3), this picks
   // whichever of the three the account has touched least recently.
   const replaceTarget = existingResumes[existingResumes.length - 1];
   const replaceTargetName = replaceTarget.title || "Untitled";
@@ -146,7 +146,7 @@ function LocalResumeSyncInBrowser({
       </CardHeader>
       <CardContent className="text-sm text-muted-foreground">
         Upgrade to make room and keep both, replace{" "}
-        {subscriptionLevel === "pro"
+        {subscriptionLevel === "premium"
           ? "your least recently updated resume"
           : "your existing resume"}{" "}
         (&quot;{replaceTargetName}&quot;) with it, or leave it saved in this
@@ -156,19 +156,21 @@ function LocalResumeSyncInBrowser({
         {subscriptionLevel === "free" && (
           <Button
             disabled={isWorking}
-            onClick={() => upgrade(env.NEXT_PUBLIC_STRIPE_PRICE_ID_PRO_MONTHLY)}
+            onClick={() =>
+              upgrade(env.NEXT_PUBLIC_STRIPE_PRICE_ID_PREMIUM_MONTHLY)
+            }
           >
-            Upgrade to Pro
+            Upgrade to Premium
           </Button>
         )}
         <Button
           variant="premium"
           disabled={isWorking}
           onClick={() =>
-            upgrade(env.NEXT_PUBLIC_STRIPE_PRICE_ID_PRO_PLUS_MONTHLY)
+            upgrade(env.NEXT_PUBLIC_STRIPE_PRICE_ID_PREMIUM_PLUS_MONTHLY)
           }
         >
-          Upgrade to Pro Plus
+          Upgrade to Premium Plus
         </Button>
         <Button
           variant="secondary"

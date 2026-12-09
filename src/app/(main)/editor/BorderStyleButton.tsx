@@ -25,7 +25,7 @@ const BorderStyleButton: FC<ComponentProps> = ({ borderStyle, onChange }) => {
 
   function handleClick() {
     if (!canUseCustomizations(subscriptionLevel)) {
-      premiumModal.openFor("pro_plus");
+      premiumModal.openFor("premium_plus");
       return;
     }
 
