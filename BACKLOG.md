@@ -15,7 +15,7 @@
    - ✅ Step 3: Stripe 23 (no code changes needed)
    - ✅ Step 4: Vercel Blob 2
    - ✅ Step 5: lucide-react 1
-   - Step 6: prettier-plugin-tailwindcss 0.8
+   - ✅ Step 6: prettier-plugin-tailwindcss 0.8
    - Step 7: TypeScript 6 (TypeScript 7 is blocked: `eslint-config-next` and `typescript-eslint` require TypeScript below 6.1)
    - Step 8: `@types/node` 24 and commit `.nvmrc` (Node 24)
    - Then: `npm update` for minor and patch versions, look at what `npm audit` still reports, deploy a Vercel preview and test it, merge.
