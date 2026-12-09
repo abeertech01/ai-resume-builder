@@ -18,6 +18,7 @@ import { SubscriptionLevel } from "@/lib/subscription";
 import { saveResume } from "../editor/actions";
 import { createCheckoutSession } from "@/components/premium/actions";
 import { env } from "@/env";
+import useIsClient from "@/hooks/useIsClient";
 
 interface LocalResumeSyncProps {
   subscriptionLevel: SubscriptionLevel;
@@ -29,20 +30,32 @@ interface LocalResumeSyncProps {
 // reconcile whatever free-tier resume the user built anonymously in this
 // browser with their account.
 //
-// - pro_plus never lands here at all: it's always unlimited, so canImport
+// - premium_plus never lands here at all: it's always unlimited, so canImport
 //   is always true and the import below is silent.
-// - free/pro with room left under their plan: also silent, same as above.
-// - free/pro already at their resume cap: shown three choices instead of
+// - free/premium with room left under their plan: also silent, same as above.
+// - free/premium already at their resume cap: shown three choices instead of
 //   silently doing anything — upgrade (to make room and keep both),
 //   replace an existing resume, or leave the local copy alone and decide
 //   later.
-export default function LocalResumeSync({
+export default function LocalResumeSync(props: LocalResumeSyncProps) {
+  // localStorage only exists in the browser. Rendering nothing until then
+  // keeps the first render identical to the server's HTML.
+  const isClient = useIsClient();
+
+  if (!isClient) return null;
+
+  return <LocalResumeSyncInBrowser {...props} />;
+}
+
+function LocalResumeSyncInBrowser({
   subscriptionLevel,
   canImport,
   existingResumes,
 }: LocalResumeSyncProps) {
   const router = useRouter();
-  const [localResume, setLocalResume] = useState<ResumeValues | null>(null);
+  const [localResume, setLocalResume] = useState<ResumeValues | null>(() =>
+    readLocalResume(),
+  );
   const [dismissed, setDismissed] = useState(false);
   const [isWorking, setIsWorking] = useState(false);
 
@@ -57,13 +70,10 @@ export default function LocalResumeSync({
     if (attempted.current) return;
     attempted.current = true;
 
-    const stored = readLocalResume();
-    if (!stored) return;
-
-    if (canImport) {
-      importResume(stored, undefined);
-    } else {
-      setLocalResume(stored);
+    // With room left under the plan, import silently. Otherwise the card
+    // below lets the user choose.
+    if (localResume && canImport) {
+      importResume(localResume, undefined);
     }
     // Only ever run once, right after this page mounts post-authentication.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -120,7 +130,7 @@ export default function LocalResumeSync({
 
   // "Last" = least recently updated, since existingResumes is fetched
   // ordered by updatedAt desc. Free tier only ever has one resume at its
-  // cap, so this is unambiguous there; for pro (cap of 3), this picks
+  // cap, so this is unambiguous there; for premium (cap of 3), this picks
   // whichever of the three the account has touched least recently.
   const replaceTarget = existingResumes[existingResumes.length - 1];
   const replaceTargetName = replaceTarget.title || "Untitled";
@@ -134,9 +144,9 @@ export default function LocalResumeSync({
           {subscriptionLevel} plan is already at its resume limit.
         </CardDescription>
       </CardHeader>
-      <CardContent className="text-muted-foreground text-sm">
+      <CardContent className="text-sm text-muted-foreground">
         Upgrade to make room and keep both, replace{" "}
-        {subscriptionLevel === "pro"
+        {subscriptionLevel === "premium"
           ? "your least recently updated resume"
           : "your existing resume"}{" "}
         (&quot;{replaceTargetName}&quot;) with it, or leave it saved in this
@@ -146,19 +156,21 @@ export default function LocalResumeSync({
         {subscriptionLevel === "free" && (
           <Button
             disabled={isWorking}
-            onClick={() => upgrade(env.NEXT_PUBLIC_STRIPE_PRICE_ID_PRO_MONTHLY)}
+            onClick={() =>
+              upgrade(env.NEXT_PUBLIC_STRIPE_PRICE_ID_PREMIUM_MONTHLY)
+            }
           >
-            Upgrade to Pro
+            Upgrade to Premium
           </Button>
         )}
         <Button
           variant="premium"
           disabled={isWorking}
           onClick={() =>
-            upgrade(env.NEXT_PUBLIC_STRIPE_PRICE_ID_PRO_PLUS_MONTHLY)
+            upgrade(env.NEXT_PUBLIC_STRIPE_PRICE_ID_PREMIUM_PLUS_MONTHLY)
           }
         >
-          Upgrade to Pro Plus
+          Upgrade to Premium Plus
         </Button>
         <Button
           variant="secondary"

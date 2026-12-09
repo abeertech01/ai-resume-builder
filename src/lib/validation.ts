@@ -112,9 +112,9 @@ export type GenerateWorkExperienceInput = z.infer<
 const emailField = z
   .string()
   .trim()
+  .toLowerCase()
   .min(1, "Required")
-  .email("Invalid email address")
-  .toLowerCase();
+  .pipe(z.email("Invalid email address"));
 
 export const signUpSchema = z.object({
   firstName: z.string().trim().min(1, "Required"),

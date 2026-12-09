@@ -1,8 +1,5 @@
 import useDebounce from "@/hooks/useDebounce";
-import {
-  LocalPhotoTooLargeError,
-  writeLocalResume,
-} from "@/lib/localResume";
+import { LocalPhotoTooLargeError, writeLocalResume } from "@/lib/localResume";
 import { fileReplacer } from "@/lib/utils";
 import { ResumeValues } from "@/lib/validation";
 import { useEffect, useState } from "react";
@@ -18,9 +15,15 @@ export default function useLocalAutoSaveResume(resumeData: ResumeValues) {
   const [isSaving, setIsSaving] = useState(false);
   const [isError, setIsError] = useState(false);
 
-  useEffect(() => {
+  // New edits clear a previous save error so autosave tries again. Done while
+  // rendering, not in an effect, so the save effect below already sees the
+  // reset value instead of needing an extra render.
+  const [prevDebouncedData, setPrevDebouncedData] =
+    useState(debouncedResumeData);
+  if (debouncedResumeData !== prevDebouncedData) {
+    setPrevDebouncedData(debouncedResumeData);
     setIsError(false);
-  }, [debouncedResumeData]);
+  }
 
   useEffect(() => {
     async function save() {

@@ -19,11 +19,11 @@ function isPublicRoute(pathname: string) {
 }
 
 // Optimistic check only: it confirms a session cookie is present, not that
-// the session is still valid, since that requires a DB lookup and Prisma
-// can't run in the Edge runtime middleware executes in. The authoritative
+// the session is still valid. Proxy runs before every matched request, so a
+// DB lookup here would add a round-trip to every page load. The authoritative
 // check happens in the (main) layout and every server action, both of which
 // call getCurrentSession() and actually touch the database.
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (isPublicRoute(pathname)) return NextResponse.next();

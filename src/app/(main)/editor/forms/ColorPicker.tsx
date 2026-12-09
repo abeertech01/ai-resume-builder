@@ -38,7 +38,7 @@ const ColorPicker: FC<ComponentProps> = ({ color, onChange }) => {
               // returns, leaving it open (invisibly, behind the modal's
               // overlay) even though the user isn't allowed to use it.
               event.preventDefault();
-              premiumModal.openFor("pro_plus");
+              premiumModal.openFor("premium_plus");
               return;
             }
             setShowPopover(true);

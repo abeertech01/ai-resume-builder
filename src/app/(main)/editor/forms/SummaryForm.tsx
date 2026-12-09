@@ -58,7 +58,7 @@ export default function SummaryForm({
         <h2 className="font-heading text-2xl font-semibold">
           Professional summary
         </h2>
-        <p className="text-muted-foreground text-sm">
+        <p className="text-sm text-muted-foreground">
           Write a short introduction for your resume or let the AI generate one
           from your entered data.
         </p>

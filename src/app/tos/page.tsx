@@ -8,7 +8,7 @@ export default function Page() {
   return (
     <main className="mx-auto max-w-prose space-y-6 p-3 py-6">
       <h1 className="text-center text-2xl font-bold">Terms of Service</h1>
-      <p className="text-muted-foreground text-center text-sm">
+      <p className="text-center text-sm text-muted-foreground">
         Effective Date: Oct 31, 2024
       </p>
       <p>

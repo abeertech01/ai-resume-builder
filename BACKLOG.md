@@ -2,15 +2,28 @@
 
 ## Tasks
 
-...
+1. **Add OAuth sign-up / log-in with Google and GitHub.** Email/password is the only way to sign in today. Add "Continue with Google" and "Continue with GitHub", built from scratch like the rest of auth (authorization-code flow + PKCE + `state`, no Auth.js). Both paths should end with the same `session` cookie and a redirect to `/resumes`. Email/password keeps working as it does now. Plan: `PLAN-oauth.md`.
+2. ✅ **Upgrade the app to Next.js 16.** This is more than a Next.js and React version bump. Every dependency moves to its current version, and code written the old way is replaced with the new API (for example, `middleware.ts` → `proxy.ts`, `next lint` → the ESLint CLI with a flat config, Zod 3 → Zod 4). Unused packages are removed along the way. Branch: `chore/next-16-upgrade`. Each step is its own commit. Only packages with a new major version are upgraded here; minor and patch updates wait until the end.
+   - ✅ Next.js 16.4 and React 19.3
+   - ✅ Accept the `tsconfig` changes Next.js 16 wrote
+   - ✅ `middleware.ts` → `proxy.ts`
+   - ✅ `next lint` → ESLint CLI with a native flat config
+   - ✅ Remove unused `openai` and `svix`
+   - ✅ Step 1: Zod 4 and `@hookform/resolvers` 7 (the email field now uses `.pipe(z.email())`, and `NEXT_PUBLIC_BASE_URL` uses `z.url()`)
+   - ✅ Step 2: Prisma 7 with the `pg` driver adapter (new `prisma-client` generator, `prisma.config.ts`, no Rust engine, `outputFileTracingIncludes` removed)
+   - ✅ Turn off Next.js 16's dev logging of Server Action arguments (it printed passwords)
+   - ✅ Step 3: Stripe 23 (no code changes needed)
+   - ✅ Step 4: Vercel Blob 2
+   - ✅ Step 5: lucide-react 1
+   - ✅ Step 6: prettier-plugin-tailwindcss 0.8
+   - ✅ Step 7: TypeScript 6 (TypeScript 7 is blocked: `eslint-config-next` and `typescript-eslint` require TypeScript below 6.1)
+   - ✅ Step 8: `@types/node` 24 and commit `.nvmrc` (Node 24)
+   - ✅ Then: `npm update` for minor and patch versions, `npm audit` down to 0 (three vulnerable nested packages pinned with `overrides` in `package.json`), merged into `dev`. The Vercel preview test was skipped.
+   - Not upgraded: ESLint stays on 9, because `eslint-plugin-react`, `eslint-plugin-jsx-a11y` and `eslint-plugin-import` (bundled in `eslint-config-next`) don't support ESLint 10 yet.
+   - ✅ Follow-up: fixed the 5 places flagged by `react-hooks/set-state-in-effect` and turned the rule back on in `eslint.config.mjs`.
+3. **Use the same plan names in the app and in Stripe.** The app calls the plans "Premium" (3 resumes) and "Premium Plus" (unlimited), but the Stripe products are named "Pro" and "Pro Plus". Customers see the Stripe names on the checkout page, in the customer portal, and on invoices and receipts, so they see two different names for the same plan. The code is mixed too: the levels are `pro` / `pro_plus` (`src/lib/subscription.ts`) and the env vars are `NEXT_PUBLIC_STRIPE_PRICE_ID_PRO_MONTHLY` / `..._PRO_PLUS_MONTHLY`, while `planNames` in `src/app/(main)/billing/page.tsx` maps them to the Premium names. Pick one pair of names. Renaming the Stripe products (test and live) fixes what customers see without any code change; renaming the code identifiers is optional.
 
 ## Existing Problems
 
-1. ✅ **Upgrading can charge twice.** When a Premium user buys Premium Plus, checkout starts a second subscription instead of changing the existing one, so they would pay for both. Deleting the account would also cancel only one of them. (Seen in the code, not tested with Stripe.)
-2. ✅ **The Billing page says "Your subscription will be cancelled on…" for everyone.** It shows whenever there is a renewal date, not only when a cancellation is scheduled. (Confirmed: the subscription in the database is not set to cancel.)
-3. ✅ **The color picker opens behind the premium modal.** A free user who clicks "Change resume color" gets the modal and the color picker at the same time. Confirmed by tracing Radix's `PopoverTrigger`: it composes its own open/close toggle after our click handler and runs it regardless, unless `event.preventDefault()` is called. It wasn't, so the popover always force-opened — invisibly, behind the modal's overlay, which is why it wasn't visible just by looking. Fixed in `ColorPicker.tsx` by calling `event.preventDefault()` when the user isn't eligible.
-4. ✅ **Logged-out visitors get an error on "Get Premium" / "Get Premium Plus".** Checkout needs an account, so the modal shows "Something went wrong". (Confirmed in the browser.) Fixed: the `(main)` layout now passes `isLoggedIn={!!session}` to `PremiumModal`, and when logged out, both buttons link to `/sign-up?from=editor` instead of calling checkout.
-5. ✅ **The user's password hash is sent to the browser.** The layout gives the whole user record, including `passwordHash`, to the navbar, which runs in the browser. Only their own hash, but it should not be there. (Seen in the code: `(main)/layout.tsx` → `Navbar`.) Fixed: `(main)/layout.tsx` now builds a plain `{ firstName, lastName, email }` object for the `Navbar` prop instead of passing `session.user` through. `Navbar`'s `Pick<User, ...>` prop type never removed the extra fields at runtime — only the type checker saw a narrower shape; the actual object serialized to the browser was the full row.
-6. ✅ **Emails are not lowercased.** "Foo@x.com" and "foo@x.com" can become two different accounts. (Seen in the code.) Fixed: `signUpSchema` and `logInSchema` (`lib/validation.ts`) now share one `emailField` that lowercases as part of parsing, so sign-up, login, and the login rate-limit key all agree on casing. Checked the live database first: all 8 existing accounts already had lowercase emails and none would collide after lowercasing, so no data migration was needed.
-7. ✅ **The redirect after login is ignored.** Logged-out users are sent to `/sign-in?redirect=<page>`, but nothing reads it, so after logging in they always land on `/resumes`. (Seen in the code.) Fixed: `/sign-in` now reads `?redirect=`, passes it through `SignInForm` into the `logIn` action, which sends the user there on success. The action validates it's a same-site path first (must start with `/`, not `//` or `/\`) — otherwise this would be an open redirect, since the query param is attacker-controllable.
-8. **Decide what to do with `emailVerified`.** The `User.emailVerified` field is unused as of now: nothing reads or writes it. (Seen in the code.)
+1. **Decide what to do with `emailVerified`.** The `User.emailVerified` field is unused as of now: nothing reads or writes it. (Seen in the code.)
+2. **Set `metadataBase` in the root layout.** `next build` warns that `metadataBase` isn't set, so the link to `src/app/opengraph-image.png` (the preview image shown when someone shares the site) is built against `http://localhost:3000`. On Vercel, Next.js uses the deployment's own domain, so the live site is fine. Fix: add `metadataBase: new URL(env.NEXT_PUBLIC_BASE_URL)` to the `metadata` export in `src/app/layout.tsx`. (Seen in the build output.)

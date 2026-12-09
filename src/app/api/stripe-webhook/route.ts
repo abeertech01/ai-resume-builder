@@ -63,6 +63,10 @@ async function handleSubscriptionCreatedOrUpdated(subscriptionId: string) {
     subscription.status === "trialing" ||
     subscription.status === "past_due"
   ) {
+    // The customer portal schedules a cancellation with cancel_at (a date)
+    // and leaves cancel_at_period_end false, so check both.
+    const cancelScheduled =
+      subscription.cancel_at_period_end || subscription.cancel_at !== null;
     await prisma.userSubscription.upsert({
       where: {
         userId: subscription.metadata.userId,
@@ -75,14 +79,14 @@ async function handleSubscriptionCreatedOrUpdated(subscriptionId: string) {
         stripeCurrentPeriodEnd: new Date(
           subscription.items.data[0].current_period_end * 1000,
         ),
-        stripeCancelAtPeriodEnd: subscription.cancel_at_period_end,
+        stripeCancelAtPeriodEnd: cancelScheduled,
       },
       update: {
         stripePriceId: subscription.items.data[0].price.id,
         stripeCurrentPeriodEnd: new Date(
           subscription.items.data[0].current_period_end * 1000,
         ),
-        stripeCancelAtPeriodEnd: subscription.cancel_at_period_end,
+        stripeCancelAtPeriodEnd: cancelScheduled,
       },
     });
   } else {

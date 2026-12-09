@@ -2,7 +2,7 @@ import { cache } from "react";
 import { prisma } from "./prisma";
 import { env } from "process";
 
-export type SubscriptionLevel = "free" | "pro" | "pro_plus";
+export type SubscriptionLevel = "free" | "premium" | "premium_plus";
 
 export const getUserSubscriptionLevel = cache(
   async (userId: string): Promise<SubscriptionLevel> => {
@@ -17,16 +17,17 @@ export const getUserSubscriptionLevel = cache(
     }
 
     if (
-      subscription.stripePriceId === env.NEXT_PUBLIC_STRIPE_PRICE_ID_PRO_MONTHLY
+      subscription.stripePriceId ===
+      env.NEXT_PUBLIC_STRIPE_PRICE_ID_PREMIUM_MONTHLY
     ) {
-      return "pro";
+      return "premium";
     }
 
     if (
       subscription.stripePriceId ===
-      env.NEXT_PUBLIC_STRIPE_PRICE_ID_PRO_PLUS_MONTHLY
+      env.NEXT_PUBLIC_STRIPE_PRICE_ID_PREMIUM_PLUS_MONTHLY
     ) {
-      return "pro_plus";
+      return "premium_plus";
     }
 
     throw new Error("Invalid subscription!");

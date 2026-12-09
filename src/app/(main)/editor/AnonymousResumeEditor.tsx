@@ -1,40 +1,40 @@
 "use client";
 
 import { ResumeValues } from "@/lib/validation";
-import { Dispatch, SetStateAction, useEffect, useState } from "react";
+import { useState } from "react";
 import { readLocalResume } from "@/lib/localResume";
+import useIsClient from "@/hooks/useIsClient";
 import useLocalAutoSaveResume from "./useLocalAutoSaveResume";
 import ResumeEditorForm from "./ResumeEditorForm";
 
 export default function AnonymousResumeEditor() {
-  const [resumeData, setResumeData] = useState<ResumeValues | null>(null);
-
-  // Reading localStorage during the initial render (e.g. via useState's
-  // lazy initializer) would run on the server too, where localStorage
-  // doesn't exist, and produce a hydration mismatch once the client's
-  // real value differs from the server's blank one. Loading it here,
-  // after mount, keeps the first render identical on both sides.
+  // localStorage doesn't exist on the server, so reading it during the first
+  // render would produce a hydration mismatch once the browser's real value
+  // differs from the server's blank one. Render nothing until we're in the
+  // browser, then mount the editor with the stored resume already loaded.
   //
-  // resumeData starts as null (rather than {}) specifically so
-  // ResumeEditorForm — and the react-hook-form instances inside its step
-  // forms, which only read their `defaultValues` once, at their own
-  // mount — don't mount until the real data has arrived. Mounting them
-  // early with a blank {} would lock their fields in as empty even after
-  // resumeData is populated a moment later.
-  useEffect(() => {
-    setResumeData(readLocalResume() ?? {});
-  }, []);
+  // Mounting the editor only once the data is there also matters for
+  // ResumeEditorForm: the react-hook-form instances inside its step forms
+  // read their `defaultValues` once, at their own mount, so mounting them
+  // early with a blank resume would lock their fields in as empty.
+  const isClient = useIsClient();
 
-  const { isSaving, hasUnsavedChanges } = useLocalAutoSaveResume(
-    resumeData ?? {},
+  if (!isClient) return null;
+
+  return <LocalResumeEditor />;
+}
+
+function LocalResumeEditor() {
+  const [resumeData, setResumeData] = useState<ResumeValues>(
+    () => readLocalResume() ?? {},
   );
 
-  if (resumeData === null) return null;
+  const { isSaving, hasUnsavedChanges } = useLocalAutoSaveResume(resumeData);
 
   return (
     <ResumeEditorForm
       resumeData={resumeData}
-      setResumeData={setResumeData as Dispatch<SetStateAction<ResumeValues>>}
+      setResumeData={setResumeData}
       isSaving={isSaving}
       hasUnsavedChanges={hasUnsavedChanges}
       isAnonymous

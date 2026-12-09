@@ -11,7 +11,7 @@ Build and download professional resumes instantly using AI.
 
 - ⚡ **AI-Assisted Resume Generation** – Instantly generate professional resume content using integrated AI.
 - 📄 **Multiple Resumes** – Create and manage multiple resumes under one account.
-- 🌈 **Pro Plan** – Unlock premium features like multiple color themes and unlimited resumes with a subscription.
+- 🌈 **Premium Plan** – Unlock premium features like multiple color themes and unlimited resumes with a subscription.
 - 🧠 **Smart & Fast** – Streamlined UI and intelligent defaults to make the process smooth.
 
 ---

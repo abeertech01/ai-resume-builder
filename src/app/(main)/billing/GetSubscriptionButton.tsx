@@ -7,7 +7,7 @@ export default function GetSubscriptionButton() {
   const premiumModal = usePremiumModal();
 
   return (
-    <Button onClick={() => premiumModal.openFor("pro")} variant={"premium"}>
+    <Button onClick={() => premiumModal.openFor("premium")} variant={"premium"}>
       Get Premium subscription
     </Button>
   );

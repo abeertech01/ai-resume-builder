@@ -33,7 +33,9 @@ const CreateResumeButton: FC<ComponentProps> = ({ canCreate }) => {
       // A free user (limit 1) can fix this with either paid plan; a Premium
       // user (limit 3) only with Premium Plus, which has no limit.
       onClick={() =>
-        premiumModal.openFor(subscriptionLevel === "pro" ? "pro_plus" : "pro")
+        premiumModal.openFor(
+          subscriptionLevel === "premium" ? "premium_plus" : "premium",
+        )
       }
       className="mx-auto flex w-fit gap-2"
     >

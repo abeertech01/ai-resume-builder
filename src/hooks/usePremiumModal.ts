@@ -2,7 +2,7 @@ import { create } from "zustand";
 import type { SubscriptionLevel } from "@/lib/subscription";
 
 // The cheapest paid plan that unlocks whatever the user just tried to use:
-// "pro" means either paid plan does, "pro_plus" means only Premium Plus does.
+// "premium" means either paid plan does, "premium_plus" means only Premium Plus does.
 export type MinimumPlan = Exclude<SubscriptionLevel, "free">;
 
 interface PremiumModalState {
@@ -14,7 +14,7 @@ interface PremiumModalState {
 
 const usePremiumModal = create<PremiumModalState>((set) => ({
   open: false,
-  minimumPlan: "pro",
+  minimumPlan: "premium",
   openFor: (minimumPlan) => set({ open: true, minimumPlan }),
   // Leaves minimumPlan alone so the modal's content doesn't change while it
   // is fading out.

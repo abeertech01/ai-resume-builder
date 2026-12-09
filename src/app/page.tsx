@@ -17,7 +17,7 @@ export default async function Home() {
   }
 
   return (
-    <main className="dark:bg-background dark:text-foreground flex min-h-screen flex-col items-center bg-gray-100 px-5 text-gray-900">
+    <main className="flex min-h-screen flex-col items-center bg-gray-100 px-5 text-gray-900 dark:bg-background dark:text-foreground">
       {/* The header and the hero share this container, so the brand lines up
           with the headline's left edge and the auth buttons with the motif's
           right edge. */}
@@ -50,7 +50,7 @@ export default async function Home() {
             <p className="mx-auto flex w-fit items-center gap-1.5 rounded-full border border-blue-500/30 bg-blue-500/10 px-3 py-1 text-sm font-medium text-blue-600 md:mx-0 dark:text-blue-400">
               ✨ AI-powered resume builder
             </p>
-            <h1 className="font-heading scroll-m-20 text-4xl leading-[1.05] font-extrabold tracking-tight lg:text-5xl">
+            <h1 className="scroll-m-20 font-heading text-4xl leading-[1.05] font-extrabold tracking-tight lg:text-5xl">
               Turn your experience into a resume that{" "}
               <span className="inline-block bg-gradient-to-r from-sky-600 to-sky-400 bg-clip-text text-transparent">
                 gets interviews
