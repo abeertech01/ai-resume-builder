@@ -64,8 +64,6 @@
   },
   "allowScripts": {
     "@prisma/engines@7.10.1": true,
-    "@tailwindcss/oxide@4.1.6": true,
-    "prisma@7.10.1": true,
-    "unrs-resolver@1.7.2": true
+    "prisma@7.10.1": true
   }
 }
