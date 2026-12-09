@@ -70,12 +70,26 @@ function PersonalInfoHeader({ resumeData }: ResumeSectionProps) {
 
   const [photoSrc, setPhotoSrc] = useState(photo instanceof File ? "" : photo);
 
-  useEffect(() => {
-    const objectUrl = photo instanceof File ? URL.createObjectURL(photo) : "";
-
-    if (objectUrl) setPhotoSrc(objectUrl);
+  // A removed photo (null) clears the image straight away, while rendering.
+  // undefined (the file picker was cancelled) and a URL string keep the
+  // current image; a new File is read by the effect below.
+  const [prevPhoto, setPrevPhoto] = useState(photo);
+  if (photo !== prevPhoto) {
+    setPrevPhoto(photo);
     if (photo === null) setPhotoSrc("");
-    return () => URL.revokeObjectURL(objectUrl);
+  }
+
+  // Reading the file is asynchronous, so the image is updated from the
+  // reader's callback. Aborting on change means a slow read of an older file
+  // can't overwrite a newer one.
+  useEffect(() => {
+    if (!(photo instanceof File)) return;
+
+    const reader = new FileReader();
+    reader.onload = () => setPhotoSrc(reader.result as string);
+    reader.readAsDataURL(photo);
+
+    return () => reader.abort();
   }, [photo]);
 
   return (
