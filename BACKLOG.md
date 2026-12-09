@@ -13,7 +13,7 @@
    - ✅ Step 2: Prisma 7 with the `pg` driver adapter (new `prisma-client` generator, `prisma.config.ts`, no Rust engine, `outputFileTracingIncludes` removed)
    - ✅ Turn off Next.js 16's dev logging of Server Action arguments (it printed passwords)
    - ✅ Step 3: Stripe 23 (no code changes needed)
-   - 🔄 Fix the cancelled-subscription bug (Existing Problems #3) in its own commit
+   - ✅ Fix the cancelled-subscription bug (Existing Problems #3) in its own commit
    - Step 4: Vercel Blob 2
    - Step 5: lucide-react 1
    - Step 6: prettier-plugin-tailwindcss 0.8
