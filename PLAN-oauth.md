@@ -15,49 +15,44 @@ Continue with Google" without saying "the library does it".
 
 ## Where we are today
 
-What already works in our favour:
+**Already in place, so OAuth can reuse it:**
 
-- `src/features/auth/session.ts` — `createSession(userId)` + `setSessionCookie()`
-  don't care *how* the user proved who they are. OAuth only replaces the
-  "verify password" step; the session layer is reused untouched.
-- Landing page, navbar, `/sign-in` and `/sign-up` already exist, and every
-  login/signup path already redirects to `/resumes`, where `LocalResumeSync`
-  imports the anonymous resume from `localStorage`. An OAuth round-trip returns
-  to the same origin, so that keeps working without new code.
-- `User.firstName`, `lastName`, `imageUrl` are already nullable columns.
-  `Navbar.tsx` already copes with missing names (falls back to the email).
-- `checkRateLimit()` (`src/features/auth/rateLimit.ts`) is reusable as is.
-- `NEXT_PUBLIC_BASE_URL` already exists and is validated in `src/env.ts` —
-  that's what the redirect URI will be built from.
+- **Sessions.** After login we create a session and set a cookie
+  (`src/features/auth/session.ts`). That code doesn't care *how* the user
+  proved who they are. OAuth only swaps out the "check the password" part.
+- **Pages and redirect.** `/sign-in`, `/sign-up` and the navbar exist. Every
+  login already ends on `/resumes`, which imports the resume the visitor made
+  before logging in. OAuth will end there too, so nothing new is needed.
+- **Optional profile fields.** Name and photo can already be empty; the navbar
+  shows the email when there's no name.
+- **Rate limiting** (`checkRateLimit()`) and **the site URL**
+  (`NEXT_PUBLIC_BASE_URL`, used to build the redirect URI) can be reused.
+- **Email lowercasing** — done (`emailField` in `src/lib/validation.ts`).
+- **Navbar data leak** — fixed (it only gets name and email now).
 
-What OAuth breaks or forces us to decide (none of this is in the code yet):
+**Still to solve:**
 
-- `User.passwordHash` is `String` (required, `prisma/schema.prisma:16`). An
-  OAuth-only user has no password. Uses that need care:
-  - `logIn` — `actions.ts:80` already does `?? dummyPasswordHash`, so it works
-    at runtime; only the type changes.
-  - **`deleteAccount` — `actions.ts:110-113` verifies the password. An
-    OAuth-only user can never pass this. Needs a different confirmation.**
-- There is no place to store "this user is Google user `sub=1234`". Email can't
-  be the identity — it can change at the provider.
-- `emailVerified` exists but is never set or read anywhere. Password signup
-  doesn't verify email. That makes **account linking by email unsafe by
-  default** (see "Account-linking policy" below) — the most important design
-  decision in this plan.
-- `middleware.ts` redirects any request without a session cookie to
-  `/sign-in`, and `/api/*` is inside the matcher. The provider's redirect back
-  to us arrives with no session cookie, so **`/api/auth` must be added to
-  `publicRoutes` or the callback will silently bounce to `/sign-in`.**
-- `signUp` doesn't lowercase emails (`actions.ts:30`), and lookups are
-  case-sensitive. Harmless today; with OAuth in the mix, `Foo@x.com` (password)
-  and `foo@x.com` (Google) would become two accounts. Needs normalizing first.
-- The database is **shared** between local dev, `dev`, and the deployed `main`
-  (single Neon instance). Schema changes and test users created while
-  developing hit production data immediately.
-- `Navbar` receives the entire `User` row (incl. `passwordHash`) from the
-  layout — an existing leak into the client payload that step 8 fixes, since
-  that step has to change these props anyway.
-- No OAuth library is installed and no OAuth env vars exist.
+1. **Users without a password.** The database requires every user to have a
+   password (`User.passwordHash`). A Google/GitHub-only user has none, so the
+   column becomes optional. Two places are affected:
+   - Login — already handles a missing password; only the type changes.
+   - Delete account — asks for the password to confirm. An OAuth-only user
+     can't, so they need another way (decision B).
+2. **Nowhere to store "this is Google user #1234".** Needs a new table. We
+   remember people by the provider's user ID, not by email, because an email
+   can change at the provider (easily on GitHub; on Google for non-Gmail
+   addresses).
+3. **Emails are never verified.** Anyone can sign up with someone else's email.
+   So "same email = same person" isn't safe on its own. See the
+   account-linking decision below.
+4. **The proxy blocks the return trip.** The provider sends the user back to
+   us before they're logged in, and `proxy.ts` sends anyone not logged in to
+   `/sign-in`. So `/api/auth` (and the new `/link-account` page) must be added
+   to `publicRoutes`.
+5. **There is only one database.** Local, `dev` and production share it, so
+   schema changes and test users hit real data immediately.
+6. **Nothing installed yet.** No OAuth library (on purpose) and no OAuth env
+   vars.
 
 ## Decisions locked in
 
@@ -68,7 +63,17 @@ What OAuth breaks or forces us to decide (none of this is in the code yet):
 - **PKCE (S256) + `state` on both providers.** Both support it (GitHub: S256
   only, confirmed in their docs).
 - **Identity = `(provider, providerAccountId)`** — Google's `sub`, GitHub's
-  numeric user id. Never the email.
+  numeric user id. At login we look this up first; email is only used the
+  *first* time a provider account shows up, to find an existing account or
+  create one.
+- **The email in our app never changes.** It's set when the account is created
+  and nothing (not the provider, not the user) changes it. If someone changes
+  their email at GitHub, they still reach the same account via the provider ID.
+- **Google and GitHub with the same verified email → one account**, two
+  `OAuthAccount` rows.
+- **Account linking** — see "Account-linking policy" below.
+- **Email verification (OTP) and password reset come later** (BACKLOG). This
+  plan doesn't depend on them.
 - **Don't store provider tokens.** We only need one profile fetch at login
   time, so no `access_type=offline`, no refresh tokens, no token columns.
 - **Profile via API, not ID-token parsing:** Google `userinfo` endpoint
@@ -80,31 +85,52 @@ What OAuth breaks or forces us to decide (none of this is in the code yet):
   field on `GET /user` can be null/unverified — never used).
 - **Always redirect to `/resumes`** after OAuth. No user-supplied `next` URL in
   v1 (no open-redirect surface; the existing `?redirect=` param set by
-  middleware isn't consumed anywhere today and stays out of scope).
+  the proxy isn't consumed anywhere today and stays out of scope).
 - **Scopes (least privilege):** Google `openid email profile`; GitHub
   `user:email`.
 
+## Account-linking policy (agreed)
+
+Situation: someone clicks "Continue with Google", Google says they own
+`a@x.com`, and an account for `a@x.com` already exists in our app.
+
+The trap: password signup never verifies email. Someone could sign up with
+*your* email and *their own* password. If we just linked your Google login to
+that account, their password would still open it and they'd see everything you
+add.
+
+The rule:
+
+- **The existing account's email is verified** (`emailVerified` set — it was
+  created or already linked through Google/GitHub) → link directly. Both sides
+  are proven, so it's safe.
+- **The existing account's email was never verified** (every password-only
+  account today) → don't link yet. Send them to a **`/link-account`** page:
+  *"An account with a@x.com already exists."* Two choices:
+  1. **"I have the password"** → they enter it.
+     - Correct → link to the same account, keep the password, set
+       `emailVerified`. They've proven both the email (via Google) and the
+       password.
+     - Wrong → error, retry. Rate-limited.
+  2. **"This account isn't mine"** → Google has proven they own the email, so
+     **the old account is deleted** (with its resumes, sessions and any Stripe
+     subscription — the same cleanup `deleteAccount` does) and a fresh account
+     is created for them. Deleting also removes the old password and sessions.
+     The page must warn clearly: *"This permanently deletes that account and
+     everything in it."* — because a real owner who only forgot their password
+     would lose their resumes.
+
+Between the callback and this page we have to remember "this Google identity is
+waiting to be linked". That's a short-lived row in a new `oauth_pending_links`
+table, pointed to by an httpOnly cookie holding a random token (stored hashed,
+same as sessions; 10 minutes; single use).
+
+When email verification exists, a password account's email can be verified
+directly, so it will take the "link directly" path and skip this page.
+
 ## Decisions to confirm (proposed defaults — say if you disagree)
 
-### A. Account-linking policy — needs your OK before step 5
-
-Situation: someone clicks "Continue with Google", we get a verified email
-`a@x.com`, and a password account for `a@x.com` already exists.
-
-The trap (pre-hijacking): password signup never verifies email. An attacker can
-register `victim@x.com` with *their* password today; when the real owner later
-signs in with Google and we auto-link, the attacker's password still works on
-the owner's account.
-
-| Option | Behaviour | Cost |
-|---|---|---|
-| **A (proposed)** | Link automatically when the provider says the email is verified. If the existing account's email was never verified (every password account today), also **clear its `passwordHash` and delete all its sessions**, and set `emailVerified`. | A real owner who signed up by password loses password login after their first Google/GitHub login (can still use the provider). Fine for ~5 users; softens once email verification + password reset ship. |
-| B | Never auto-link. Show "an account with this email exists — log in with your password, then connect Google in settings". | Needs a connect-provider settings UI. Owner of a pre-hijacked email is locked out. |
-| C | Auto-link only if the existing account's `emailVerified` is set; otherwise A. | Same as A until email verification exists. |
-
-Proposed: **A**, written so switching to C later is a one-line condition.
-
-### B. Delete-account confirmation for passwordless accounts — before step 8
+### B. Delete-account confirmation for passwordless accounts — before step 9
 
 `deleteAccount` re-checks the password so a hijacked session can't wipe an
 account. OAuth-only users have none.
@@ -127,10 +153,17 @@ account. OAuth-only users have none.
     - compare state to cookie (constant time); always clear both cookies
     - POST token endpoint: code + code_verifier + client secret
     - fetch profile -> { id, email, emailVerified, firstName, lastName, imageUrl }
-    - resolveOAuthUser(): find / link / create   (policy A)
-    - createSession() + setSessionCookie()        (unchanged code)
-    - 302 -> /resumes
+    - resolveOAuthUser(): find / link / create, or "needs confirmation"
+    - signed in  -> createSession() + setSessionCookie()  (unchanged code)
+                    302 -> /resumes
+    - needs confirmation (email matches an unverified account)
+                 -> save pending link row + oauth_pending cookie
+                    302 -> /link-account
   any failure -> 302 /sign-in?error=<code>
+
+/link-account  (no session yet)
+  - "I have the password"  -> check password -> link -> session -> /resumes
+  - "This account isn't mine" -> delete old account -> create new -> session -> /resumes
 ```
 
 Notes that bite if forgotten:
@@ -139,7 +172,7 @@ Notes that bite if forgotten:
   wouldn't be sent.
 - The buttons must be plain `<a>` tags, not `next/link` — `Link` prefetching
   would fire the start route (and set cookies) before anyone clicked.
-- `params` in Next 15 route handlers is a `Promise`. Whitelist the provider
+- `params` in Next 16 route handlers is a `Promise`. Whitelist the provider
   (`google | github`), 404 otherwise.
 - Redirect URI = `${NEXT_PUBLIC_BASE_URL}/api/auth/<provider>/callback`, and it
   must match what's registered at the provider *character for character*
@@ -153,7 +186,7 @@ Notes that bite if forgotten:
 ## Steps
 
 Each step is sized to be one reviewable commit. I stop after each one so you
-can read the diff; commits/pushes happen only when you ask. Steps 1 and 10 have
+can read the diff; commits/pushes happen only when you ask. Steps 1 and 11 have
 explicit confirmation points because they touch the shared database and
 production.
 
@@ -207,14 +240,32 @@ edit or delete existing ones; `.env` is not branch-scoped):
   plus `oauthAccounts OAuthAccount[]` on `User`. `provider` is a `String`, not a
   Prisma enum, so adding a provider never needs a schema change (validated by
   a TS union at the boundary).
+- New model for the "waiting to be linked" state (see the linking policy):
+  ```prisma
+  model OAuthPendingLink {
+    id                String   @id // hash of the cookie token
+    provider          String
+    providerAccountId String
+    userId            String   // the existing account that matched by email
+    user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+    firstName         String?  // profile, for the "isn't mine" fresh account
+    lastName          String?
+    imageUrl          String?
+    expiresAt         DateTime
+
+    @@index([userId])
+    @@map("oauth_pending_links")
+  }
+  ```
+  plus `oauthPendingLinks OAuthPendingLink[]` on `User`.
 
 Then `tsc --noEmit` and fix the type fallout (expected: `deleteAccount`'s
 `verifyPassword(session.user.passwordHash, …)` — temporarily guard it; real fix
-is step 8).
+is step 9).
 
 **Confirmation point:** `prisma db push` against the shared DB. The change is
 additive (nullable column + new table, no data loss) so no `--force-reset`, and
-old deployed code keeps working — but I'll ask right before running it. One
+the deployed code keeps working — but I'll ask right before running it. One
 caveat: the deployed `main` Prisma client still thinks `passwordHash` is
 non-null and will error when it reads a null-hash row. Only OAuth-created rows
 have that, so until this ships, treat any local OAuth test account as
@@ -225,8 +276,8 @@ already use. Not required.)*
 
 ### 2. Normalize email casing (prerequisite for linking)
 
-- `signUpSchema` / `logInSchema` (`src/lib/validation.ts`) get `.toLowerCase()`
-  after `.trim()`, so `signUp`/`logIn` store and look up lowercase.
+- ✅ Already done: `emailField` (`src/lib/validation.ts`) trims and lowercases,
+  so `signUp`/`logIn` store and look up lowercase.
 - Before deploying: check the live `users` table for any mixed-case emails
   (one query; ~5 users). If any exist, lowercase them or make the OAuth lookup
   case-insensitive (`mode: "insensitive"`) — decide when we see the data.
@@ -268,29 +319,45 @@ challenge `E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM`); `tsc` clean.
 
 `src/features/auth/oauth/accounts.ts` — `resolveOAuthUser(provider, profile)`:
 
+Returns either `{ kind: "user", user }` or `{ kind: "needs_confirmation",
+pendingToken }`.
+
 1. `OAuthAccount` exists for `(provider, providerAccountId)` → return that user.
    The email isn't consulted at all.
 2. `!profile.emailVerified` → fail with `email_unverified`.
 3. Find user by email:
    - none → create `User` (`passwordHash: null`, `emailVerified: now`, names
      and `imageUrl` from profile) **and** `OAuthAccount` in one transaction.
-   - exists → create the `OAuthAccount`. If that user's `emailVerified` was
-     `null` (policy A): set it to now, set `passwordHash` to null, and
-     `invalidateAllUserSessions(user.id)` (already exists in `session.ts`).
-     Otherwise just link.
+   - exists, `emailVerified` set → create the `OAuthAccount` (link directly).
+   - exists, `emailVerified` null → create an `OAuthPendingLink` row (random
+     token, store its hash, 10 min) and return `needs_confirmation`. **Never**
+     link here.
 4. Concurrent double-callback → unique violation (`P2002`) on the composite key
    or on `email`; catch it and re-run the lookup once.
 
+Also in this module, used by the link page (step 8):
+- `confirmLinkWithPassword(token, password)` — load the pending row (must
+  exist, not expired), rate-limit `link:<userId>`, `verifyPassword`. Correct →
+  one transaction: create `OAuthAccount`, set `emailVerified`, delete the
+  pending row. Return the user.
+- `claimEmailAsNewAccount(token)` — load the pending row; delete the old user
+  with the same cleanup as `deleteAccount` (cancel Stripe subscriptions, delete
+  blobs, then the row — cascades remove resumes, sessions, pending links); then
+  create the fresh `User` + `OAuthAccount` from the pending row. The Stripe and
+  blob cleanup gets pulled out of `deleteAccount` into a shared helper so both
+  use the same code.
+
 Kept as its own module so the whole "who is this person" policy is readable in
-one place (and easy to swap to policy B/C).
+one place.
 
 Verify: against the live DB with a throwaway email (same style as the earlier
-rate-limit test), covering: new user, returning user, link into an unverified
-password account (password stops working, old session dies), link into a
-verified account (nothing cleared), unverified provider email refused. Delete
-the test rows afterwards.
+rate-limit test), covering: new user, returning user, link into a verified
+account, email match on an unverified password account (returns
+`needs_confirmation`, nothing linked yet), right/wrong/expired password
+confirmation, "isn't mine" (old user and its rows gone, new user created),
+unverified provider email refused. Delete the test rows afterwards.
 
-### 6. Route handlers + middleware
+### 6. Route handlers + proxy
 
 - `src/app/api/auth/[provider]/route.ts` — start (rate-limited via
   `checkRateLimit("oauth:<ip>", …)`, e.g. 10 per 10 min; set cookies; redirect).
@@ -298,17 +365,18 @@ the test rows afterwards.
 - `src/app/api/auth/[provider]/callback/route.ts` — everything from the flow
   diagram. Provider `?error=access_denied` (user pressed Cancel) →
   `/sign-in?error=oauth_denied`. Every failure path clears the cookies first.
-- `src/middleware.ts`: add `"/api/auth"` to `publicRoutes`.
+- `src/proxy.ts`: add `"/api/auth"` and `"/link-account"` to `publicRoutes`.
+- `needs_confirmation` → set the `oauth_pending` cookie (httpOnly, 10 min,
+  `SameSite=Lax`, path `/link-account`) and redirect to `/link-account`.
 
 Verify: full round-trip in a browser with your own Google account, then GitHub;
-confirm the callback isn't bounced by middleware.
+confirm the callback isn't bounced by the proxy.
 
 ### 7. UI
 
 - New `OAuthButtons` component: "Continue with Google" / "Continue with
-  GitHub" (plain `<a>`; inline SVG logos — `lucide-react`'s `Github` icon is
-  marked deprecated and slated for removal in v1.0, and it has no Google
-  icon), an "or" divider, styled with the
+  GitHub" (plain `<a>`; inline SVG logos — `lucide-react` 1 has no brand icons,
+  neither GitHub nor Google), an "or" divider, styled with the
   existing shadcn `Button` (outline) and theme tokens so light/dark both work.
 - Add to `SignInForm.tsx` and `SignUpForm.tsx`. Both are the same buttons —
   OAuth doesn't distinguish sign-up from log-in.
@@ -319,27 +387,39 @@ confirm the callback isn't bounced by middleware.
   that button instead." The password-login error stays generic — a conditional
   hint would reveal which emails are registered.
 
-### 8. Fallout of passwordless accounts
+### 8. Link-account page
+
+`src/app/(auth)/link-account/page.tsx` + two server actions:
+- No valid `oauth_pending` cookie / row → redirect to `/sign-in?error=oauth_failed`.
+- Shows *"An account with a@x.com already exists."* and two choices:
+  - **"I have the password"** → password field → `confirmLinkWithPassword`.
+    Wrong → error message, stay on the page.
+  - **"This account isn't mine"** → a confirm dialog with the warning *"This
+    permanently deletes that account and everything in it."* →
+    `claimEmailAsNewAccount`.
+- Both success paths: clear the cookie, `createSession()`, redirect to
+  `/resumes`.
+- A "Cancel" link back to `/sign-in` (the pending row just expires).
+
+Verify: both paths in the browser with a throwaway password account.
+
+### 9. Fallout of passwordless accounts
 
 - `deleteAccount` (`actions.ts`): if `passwordHash` is null, require the typed
   account email instead of a password (decision B). Otherwise unchanged.
 - `DeleteAccountDialog.tsx` / `deleteAccountSchema` (`validation.ts:126`):
   the dialog needs to know which mode to show, and adjust its copy/placeholder.
   That means `Navbar` needs a `hasPassword` flag.
-- **Fix an existing leak while we're in there:** `(main)/layout.tsx:26` passes
-  the whole `session.user` (a full Prisma `User` row, including `passwordHash`
-  and `stripeCustomerId`) to `Navbar`, a `"use client"` component. The
-  `Pick<User, …>` prop type only narrows at compile time — at runtime the
-  entire row is serialized into the page payload sent to the browser. Build an
-  explicit `{ firstName, lastName, email, hasPassword: !!passwordHash }` in the
-  layout instead, and pass that.
+- `(main)/layout.tsx` already passes an explicit `{ firstName, lastName, email }`
+  to `Navbar` (the old full-row leak is fixed); add
+  `hasPassword: !!session.user.passwordHash` to it.
 - Grep for any other code that assumes `passwordHash` is present.
 
 Verify: delete an OAuth-only test account end to end; delete a password
 account still works with the password; view-source / RSC payload on a logged-in
 page no longer contains the hash.
 
-### 9. Verification pass
+### 10. Verification pass
 
 - `npx tsc --noEmit`, `npm run lint`, `npm run build`.
 - Manual matrix, both providers where it applies:
@@ -347,21 +427,28 @@ page no longer contains the hash.
   2. Returning user → same `User.id`, no duplicate.
   3. GitHub user with a hidden email → still works via `/user/emails`.
   4. GitHub account with no verified primary email → `email_unverified` message.
-  5. Existing password user + same email → linked per policy A; old password
-     rejected; other sessions logged out.
-  6. Google then GitHub with the same email → one user, two `OAuthAccount` rows.
-  7. Cancel at the provider → `oauth_denied` message, no session.
-  8. Tampered / missing `state`, or cookies cleared mid-flow → rejected, no session.
-  9. Reusing an already-used callback URL → rejected.
-  10. Anonymous resume in `localStorage` → imported on `/resumes` after OAuth
+  5. Existing password user + same email → `/link-account`. Right password →
+     same account, password still works. Wrong password → error.
+  6. Same, "isn't mine" → old account and its resumes gone, fresh account.
+  7. Google then GitHub with the same email → one user, two `OAuthAccount`
+     rows, no `/link-account` page.
+  8. Cancel at the provider → `oauth_denied` message, no session.
+  9. Tampered / missing `state`, or cookies cleared mid-flow → rejected, no session.
+  10. Reusing an already-used callback URL → rejected.
+  11. `/link-account` with no / expired pending cookie → back to `/sign-in`.
+  12. Anonymous resume in `localStorage` → imported on `/resumes` after OAuth
       signup (`LocalResumeSync`).
-  11. Rate limit trips after the configured attempts.
-  12. Log out → log back in with OAuth.
-  13. Delete an OAuth-only account.
-  14. Password sign-up / login still work untouched.
+  13. Rate limit trips after the configured attempts (start route and
+      link-account password).
+  14. Log out → log back in with OAuth.
+  15. Delete an OAuth-only account.
+  16. Password sign-up / login still work untouched.
 - README: update the auth line in the tech stack to mention OAuth.
+- `WORTH_MENTIONING.md`: add OAuth built from scratch, highlighting recognizing
+  users by provider ID (not email) and the `/link-account` flow that blocks
+  email pre-hijacking.
 
-### 10. Ship (each item needs your go-ahead in the moment)
+### 11. Ship (each item needs your go-ahead in the moment)
 
 1. Create the production Google client and GitHub OAuth App (step 0 details).
 2. Add the four env vars to Vercel — **Production and Preview**.
@@ -376,13 +463,13 @@ page no longer contains the hash.
 
 ## Out of scope (deliberately, for later)
 
-- Email verification + password reset (Resend was picked earlier, never
-  installed). Once verification exists, revisit linking policy A → C.
+- Email verification (OTP) + password reset (Resend was picked earlier, never
+  installed) — tracked in BACKLOG.
 - A settings page to connect / disconnect providers, "set a password" for
   OAuth-only users, and the rule that you can't unlink your last login method.
 - Showing the provider avatar (`User.imageUrl` is stored but nothing renders it
   yet, and rendering it via `next/image` would need `remotePatterns` for
   `lh3.googleusercontent.com` and `avatars.githubusercontent.com`).
-- Honouring the `?redirect=` param the middleware sets (pre-existing gap).
+- Honouring the `?redirect=` param the proxy sets (pre-existing gap).
 - More providers, provider re-authentication for delete-account, revisiting the
   20-user cap.
