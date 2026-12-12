@@ -18,7 +18,7 @@ Continue with Google" without saying "the library does it".
 **Already in place, so OAuth can reuse it:**
 
 - **Sessions.** After login we create a session and set a cookie
-  (`src/features/auth/session.ts`). That code doesn't care *how* the user
+  (`src/features/auth/session.ts`). That code doesn't care _how_ the user
   proved who they are. OAuth only swaps out the "check the password" part.
 - **Pages and redirect.** `/sign-in`, `/sign-up` and the navbar exist. Every
   login already ends on `/resumes`, which imports the resume the visitor made
@@ -59,12 +59,12 @@ Continue with Google" without saying "the library does it".
 - **Bare-metal**, no Auth.js. If a step turns out disproportionately painful,
   `arctic` (small, provider-agnostic OAuth helper, no session layer) is the
   fallback — not Auth.js.
-- **Providers:** Google (OpenID Connect) and GitHub (plain OAuth 2.0 *OAuth App*).
+- **Providers:** Google (OpenID Connect) and GitHub (plain OAuth 2.0 _OAuth App_).
 - **PKCE (S256) + `state` on both providers.** Both support it (GitHub: S256
   only, confirmed in their docs).
 - **Identity = `(provider, providerAccountId)`** — Google's `sub`, GitHub's
   numeric user id. At login we look this up first; email is only used the
-  *first* time a provider account shows up, to find an existing account or
+  _first_ time a provider account shows up, to find an existing account or
   create one.
 - **The email in our app never changes.** It's set when the account is created
   and nothing (not the provider, not the user) changes it. If someone changes
@@ -95,7 +95,7 @@ Situation: someone clicks "Continue with Google", Google says they own
 `a@x.com`, and an account for `a@x.com` already exists in our app.
 
 The trap: password signup never verifies email. Someone could sign up with
-*your* email and *their own* password. If we just linked your Google login to
+_your_ email and _their own_ password. If we just linked your Google login to
 that account, their password would still open it and they'd see everything you
 add.
 
@@ -106,7 +106,7 @@ The rule:
   are proven, so it's safe.
 - **The existing account's email was never verified** (every password-only
   account today) → don't link yet. Send them to a **`/link-account`** page:
-  *"An account with a@x.com already exists."* Two choices:
+  _"An account with a@x.com already exists."_ Two choices:
   1. **"I have the password"** → they enter it.
      - Correct → link to the same account, keep the password, set
        `emailVerified`. They've proven both the email (via Google) and the
@@ -116,8 +116,8 @@ The rule:
      **the old account is deleted** (with its resumes, sessions and any Stripe
      subscription — the same cleanup `deleteAccount` does) and a fresh account
      is created for them. Deleting also removes the old password and sessions.
-     The page must warn clearly: *"This permanently deletes that account and
-     everything in it."* — because a real owner who only forgot their password
+     The page must warn clearly: _"This permanently deletes that account and
+     everything in it."_ — because a real owner who only forgot their password
      would lose their resumes.
 
 Between the callback and this page we have to remember "this Google identity is
@@ -136,7 +136,7 @@ directly, so it will take the "link directly" path and skip this page.
 account. OAuth-only users have none.
 
 - **Proposed v1:** they type their account email to confirm. This is a
-  guard against misclicks, *not* re-authentication — weaker than the password
+  guard against misclicks, _not_ re-authentication — weaker than the password
   check, and the UI copy should not pretend otherwise.
 - Later: real re-authentication (round-trip through the provider again).
 
@@ -167,6 +167,7 @@ account. OAuth-only users have none.
 ```
 
 Notes that bite if forgotten:
+
 - The state/verifier cookies must be `SameSite=Lax`, not Strict — the callback
   is a cross-site top-level navigation from the provider and Strict cookies
   wouldn't be sent.
@@ -175,7 +176,7 @@ Notes that bite if forgotten:
 - `params` in Next 16 route handlers is a `Promise`. Whitelist the provider
   (`google | github`), 404 otherwise.
 - Redirect URI = `${NEXT_PUBLIC_BASE_URL}/api/auth/<provider>/callback`, and it
-  must match what's registered at the provider *character for character*
+  must match what's registered at the provider _character for character_
   (scheme, host, port, no trailing slash). Use `localhost`, not `127.0.0.1`,
   everywhere — a different origin has a different `localStorage`, which would
   lose the anonymous resume.
@@ -190,21 +191,22 @@ can read the diff; commits/pushes happen only when you ask. Steps 1 and 11 have
 explicit confirmation points because they touch the shared database and
 production.
 
-### 0. Register the OAuth apps (you, in the provider consoles)
+### ✅ 0. Register the OAuth apps (you, in the provider consoles)
 
-**Google** — Google Cloud Console → *Google Auth Platform*:
+**Google** — Google Cloud Console → _Google Auth Platform_:
+
 1. Branding: app name, support email. (Google may object to `*.vercel.app` as
    an "authorized domain" since it's a public suffix; sign-in with basic scopes
    shouldn't need verification, so this shouldn't block — a custom domain is
    the fix if it does.)
-2. Audience: *External*. Starts in **Testing** — only listed test users (max
-   100) can sign in, so add your own Gmail. Switch to **In production** before
+2. Audience: _External_. Starts in **Testing** — only listed test users (max 100) can sign in, so add your own Gmail. Switch to **In production** before
    real users arrive (basic `openid email profile` scopes need no review).
-3. Clients → *Create client* → *Web application*. Authorized redirect URIs:
+3. Clients → _Create client_ → _Web application_. Authorized redirect URIs:
    - `http://localhost:3000/api/auth/google/callback`
    - `https://ai-resume-builder-eight-kappa.vercel.app/api/auth/google/callback`
 
-**GitHub** — Settings → Developer settings → OAuth Apps → *New OAuth App*:
+**GitHub** — Settings → Developer settings → OAuth Apps → _New OAuth App_:
+
 - Homepage URL: your site. Callback URL:
   `http://localhost:3000/api/auth/github/callback`.
 - Recommended: a **second** OAuth App for production
@@ -217,13 +219,15 @@ edit or delete existing ones; `.env` is not branch-scoped):
 `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_CLIENT_ID`,
 `GITHUB_CLIENT_SECRET`.
 
-*No code in this step.*
+_No code in this step._
 
-### 1. Schema
+### ✅ 1. Schema
 
 `prisma/schema.prisma`:
+
 - `User.passwordHash String` → `String?` (comment: null = OAuth-only account).
 - New model:
+
   ```prisma
   model OAuthAccount {
     provider          String   // "google" | "github"
@@ -237,10 +241,13 @@ edit or delete existing ones; `.env` is not branch-scoped):
     @@map("oauth_accounts")
   }
   ```
+
   plus `oauthAccounts OAuthAccount[]` on `User`. `provider` is a `String`, not a
   Prisma enum, so adding a provider never needs a schema change (validated by
   a TS union at the boundary).
+
 - New model for the "waiting to be linked" state (see the linking policy):
+
   ```prisma
   model OAuthPendingLink {
     id                String   @id // hash of the cookie token
@@ -257,6 +264,7 @@ edit or delete existing ones; `.env` is not branch-scoped):
     @@map("oauth_pending_links")
   }
   ```
+
   plus `oauthPendingLinks OAuthPendingLink[]` on `User`.
 
 Then `tsc --noEmit` and fix the type fallout (expected: `deleteAccount`'s
@@ -271,20 +279,20 @@ non-null and will error when it reads a null-hash row. Only OAuth-created rows
 have that, so until this ships, treat any local OAuth test account as
 throwaway and delete it afterwards.
 
-*(Optional isolation: a Neon branch gives dev its own DB copy on infra you
-already use. Not required.)*
+_(Optional isolation: a Neon branch gives dev its own DB copy on infra you
+already use. Not required.)_
 
-### 2. Normalize email casing (prerequisite for linking)
+### ✅ 2. Normalize email casing (prerequisite for linking)
 
 - ✅ Already done: `emailField` (`src/lib/validation.ts`) trims and lowercases,
   so `signUp`/`logIn` store and look up lowercase.
-- Before deploying: check the live `users` table for any mixed-case emails
+- ✅ Before deploying: check the live `users` table for any mixed-case emails
   (one query; ~5 users). If any exist, lowercase them or make the OAuth lookup
   case-insensitive (`mode: "insensitive"`) — decide when we see the data.
 
 Verify: signing up with `Foo@X.com` then logging in as `foo@x.com` works.
 
-### 3. Env validation
+### ✅ 3. Env validation
 
 `src/env.ts`: add `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
 `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` to `server`, `z.string().min(1)`
@@ -298,6 +306,7 @@ so OAuth itself will only be testable on `localhost` and production.
 ### 4. OAuth core (pure functions, no routes yet)
 
 New `src/features/auth/oauth/`:
+
 - `pkce.ts` — `generateState()`, `generateCodeVerifier()` (32 random bytes,
   base64url), `codeChallengeFor(verifier)` (SHA-256 → base64url, no padding).
 - `providers.ts` — per-provider config (authorize URL, token URL, scopes,
@@ -336,6 +345,7 @@ pendingToken }`.
    or on `email`; catch it and re-run the lookup once.
 
 Also in this module, used by the link page (step 8):
+
 - `confirmLinkWithPassword(token, password)` — load the pending row (must
   exist, not expired), rate-limit `link:<userId>`, `verifyPassword`. Correct →
   one transaction: create `OAuthAccount`, set `emailVerified`, delete the
@@ -390,12 +400,13 @@ confirm the callback isn't bounced by the proxy.
 ### 8. Link-account page
 
 `src/app/(auth)/link-account/page.tsx` + two server actions:
+
 - No valid `oauth_pending` cookie / row → redirect to `/sign-in?error=oauth_failed`.
-- Shows *"An account with a@x.com already exists."* and two choices:
+- Shows _"An account with a@x.com already exists."_ and two choices:
   - **"I have the password"** → password field → `confirmLinkWithPassword`.
     Wrong → error message, stay on the page.
-  - **"This account isn't mine"** → a confirm dialog with the warning *"This
-    permanently deletes that account and everything in it."* →
+  - **"This account isn't mine"** → a confirm dialog with the warning _"This
+    permanently deletes that account and everything in it."_ →
     `claimEmailAsNewAccount`.
 - Both success paths: clear the cookie, `createSession()`, redirect to
   `/resumes`.
@@ -452,7 +463,7 @@ page no longer contains the hash.
 
 1. Create the production Google client and GitHub OAuth App (step 0 details).
 2. Add the four env vars to Vercel — **Production and Preview**.
-3. Google: switch the consent screen to *In production* when you want anyone
+3. Google: switch the consent screen to _In production_ when you want anyone
    beyond your test users to sign in.
 4. `prisma db push` was already applied in step 1 (shared DB); confirm nothing
    further is pending.
