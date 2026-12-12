@@ -129,6 +129,12 @@ export async function deleteAccount(
     throw new Error("Unauthorized");
   }
 
+  // Temporary: OAuth-only accounts get their
+  // own confirmation in step 9.
+  if (!session.user.passwordHash) {
+    return { error: "Account deletion isn't available for this account yet." };
+  }
+
   const validPassword = await verifyPassword(
     session.user.passwordHash,
     password,
