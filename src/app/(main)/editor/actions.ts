@@ -1,69 +1,69 @@
-"use server";
+"use server"
 
-import { canCreateResume, canUseCustomizations } from "@/lib/permissions";
-import { prisma } from "@/lib/prisma";
-import { getUserSubscriptionLevel } from "@/lib/subscription";
-import { resumeSchema, ResumeValues } from "@/lib/validation";
-import { getCurrentSession } from "@/features/auth/session";
-import { del, put } from "@vercel/blob";
-import path from "path";
+import { canCreateResume, canUseCustomizations } from "@/lib/permissions"
+import { prisma } from "@/lib/prisma"
+import { getUserSubscriptionLevel } from "@/lib/subscription"
+import { resumeSchema, ResumeValues } from "@/lib/validation"
+import { getCurrentSession } from "@/features/auth/session"
+import { del, put } from "@vercel/blob"
+import path from "path"
 
 export async function saveResume(values: ResumeValues) {
-  const { id } = values;
+  const { id } = values
 
   const { photo, workExperiences, educations, ...resumeValues } =
-    resumeSchema.parse(values);
+    resumeSchema.parse(values)
 
-  const session = await getCurrentSession();
+  const session = await getCurrentSession()
 
   if (!session) {
-    throw new Error("User not authenticated");
+    throw new Error("User not authenticated")
   }
 
-  const userId = session.user.id;
+  const userId = session.user.id
 
-  const subscriptionLevel = await getUserSubscriptionLevel(userId);
+  const subscriptionLevel = await getUserSubscriptionLevel(userId)
 
   if (!id) {
-    const resumeCount = await prisma.resume.count({ where: { userId } });
+    const resumeCount = await prisma.resume.count({ where: { userId } })
 
     if (!canCreateResume(subscriptionLevel, resumeCount)) {
       throw new Error(
         "Maximum resume count reached for this subscription level",
-      );
+      )
     }
   }
 
   const existingResume = id
     ? await prisma.resume.findUnique({ where: { id, userId } })
-    : null;
+    : null
 
   if (id && !existingResume) {
-    throw new Error("Resume not found");
+    throw new Error("Resume not found")
   }
 
   const hasCustomizations =
     (resumeValues.borderStyle &&
       resumeValues.borderStyle !== existingResume?.borderStyle) ||
     (resumeValues.colorHex &&
-      resumeValues.colorHex !== existingResume?.colorHex);
+      resumeValues.colorHex !== existingResume?.colorHex)
 
   if (hasCustomizations && !canUseCustomizations(subscriptionLevel)) {
-    throw new Error("Customizations not allowed for this subscription level");
+    throw new Error("Customizations not allowed for this subscription level")
   }
 
-  let newPhotoUrl: string | undefined | null = undefined;
+  let newPhotoUrl: string | undefined | null = undefined
 
   if (photo instanceof File) {
     if (existingResume?.photoUrl) {
-      await del(existingResume.photoUrl);
+      await del(existingResume.photoUrl)
     }
 
     const imgName =
       crypto
         .getRandomValues(new Uint8Array(16))
         .reduce((str, byte) => str + byte.toString(16).padStart(2, "0"), "")
-        .slice(0, 14) + Date.now().toString().slice(-8);
+        .slice(0, 14) + Date.now().toString().slice(-8)
 
     const blob = await put(
       `resume_photos/${imgName}${path.extname(photo.name)}`,
@@ -71,14 +71,14 @@ export async function saveResume(values: ResumeValues) {
       {
         access: "public",
       },
-    );
+    )
 
-    newPhotoUrl = blob.url;
+    newPhotoUrl = blob.url
   } else if (photo === null) {
     if (existingResume?.photoUrl) {
-      await del(existingResume.photoUrl);
+      await del(existingResume.photoUrl)
     }
-    newPhotoUrl = null;
+    newPhotoUrl = null
   }
 
   if (id) {
@@ -105,7 +105,7 @@ export async function saveResume(values: ResumeValues) {
         },
         updatedAt: new Date(),
       },
-    });
+    })
   } else {
     return prisma.resume.create({
       data: {
@@ -127,6 +127,6 @@ export async function saveResume(values: ResumeValues) {
           })),
         },
       },
-    });
+    })
   }
 }

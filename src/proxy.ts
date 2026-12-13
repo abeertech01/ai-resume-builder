@@ -1,6 +1,6 @@
-import { NextResponse } from "next/server";
-import type { NextRequest } from "next/server";
-import { SESSION_COOKIE_NAME } from "@/features/auth/constants";
+import { NextResponse } from "next/server"
+import type { NextRequest } from "next/server"
+import { SESSION_COOKIE_NAME } from "@/features/auth/constants"
 
 const publicRoutes = [
   "/",
@@ -10,12 +10,12 @@ const publicRoutes = [
   // Anonymous visitors can build one free-tier resume, stored in their
   // browser, without an account — see PLAN-anonymous-resume.md.
   "/editor",
-];
+]
 
 function isPublicRoute(pathname: string) {
   return publicRoutes.some(
     (route) => pathname === route || pathname.startsWith(`${route}/`),
-  );
+  )
 }
 
 // Optimistic check only: it confirms a session cookie is present, not that
@@ -24,17 +24,17 @@ function isPublicRoute(pathname: string) {
 // check happens in the (main) layout and every server action, both of which
 // call getCurrentSession() and actually touch the database.
 export function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  const { pathname } = request.nextUrl
 
-  if (isPublicRoute(pathname)) return NextResponse.next();
+  if (isPublicRoute(pathname)) return NextResponse.next()
 
   if (!request.cookies.has(SESSION_COOKIE_NAME)) {
-    const signInUrl = new URL("/sign-in", request.url);
-    signInUrl.searchParams.set("redirect", pathname);
-    return NextResponse.redirect(signInUrl);
+    const signInUrl = new URL("/sign-in", request.url)
+    signInUrl.searchParams.set("redirect", pathname)
+    return NextResponse.redirect(signInUrl)
   }
 
-  return NextResponse.next();
+  return NextResponse.next()
 }
 
 export const config = {
@@ -44,4 +44,4 @@ export const config = {
     // Always run for API routes
     "/(api|trpc)(.*)",
   ],
-};
+}

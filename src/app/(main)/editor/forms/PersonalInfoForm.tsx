@@ -5,15 +5,15 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { personalInfoSchema, PersonalInfoValues } from "@/lib/validation";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useRef } from "react";
-import { useForm } from "react-hook-form";
-import { debounce } from "lodash";
-import { EditorFormProps } from "@/lib/types";
-import { Button } from "@/components/ui/button";
+} from "@/components/ui/form"
+import { Input } from "@/components/ui/input"
+import { personalInfoSchema, PersonalInfoValues } from "@/lib/validation"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useEffect, useRef } from "react"
+import { useForm } from "react-hook-form"
+import { debounce } from "lodash"
+import { EditorFormProps } from "@/lib/types"
+import { Button } from "@/components/ui/button"
 
 export default function PersonalInfoForm({
   resumeData,
@@ -30,7 +30,7 @@ export default function PersonalInfoForm({
       phone: resumeData.phone || "",
       email: resumeData.email || "",
     },
-  });
+  })
 
   function convertFile2Obj(file: File) {
     return file instanceof File
@@ -40,40 +40,40 @@ export default function PersonalInfoForm({
           type: file.type,
           lastModified: file.lastModified,
         }
-      : {};
+      : {}
   }
 
-  const lastValuesRef = useRef({});
+  const lastValuesRef = useRef({})
   useEffect(() => {
     const debouncedValidateAndUpdate = debounce(async (values) => {
-      const photoFileObj = convertFile2Obj(values.photo as File);
+      const photoFileObj = convertFile2Obj(values.photo as File)
       const tempValues = {
         ...values,
         photo: { ...photoFileObj },
-      };
+      }
 
       const isSame =
-        JSON.stringify(tempValues) === JSON.stringify(lastValuesRef.current);
-      if (isSame) return; // prevent re-triggering for the same values
+        JSON.stringify(tempValues) === JSON.stringify(lastValuesRef.current)
+      if (isSame) return // prevent re-triggering for the same values
 
-      const isValid = await form.trigger();
-      if (!isValid) return;
+      const isValid = await form.trigger()
+      if (!isValid) return
 
-      lastValuesRef.current = tempValues; // update last validated values
-      setResumeData({ ...resumeData, ...values });
-    }, 500);
+      lastValuesRef.current = tempValues // update last validated values
+      setResumeData({ ...resumeData, ...values })
+    }, 500)
 
     const subscription = form.watch((values) => {
-      debouncedValidateAndUpdate(values);
-    });
+      debouncedValidateAndUpdate(values)
+    })
 
     return () => {
-      subscription.unsubscribe();
-      debouncedValidateAndUpdate.cancel();
-    };
-  }, [form, resumeData, setResumeData]);
+      subscription.unsubscribe()
+      debouncedValidateAndUpdate.cancel()
+    }
+  }, [form, resumeData, setResumeData])
 
-  const photoInputRef = useRef<HTMLInputElement>(null);
+  const photoInputRef = useRef<HTMLInputElement>(null)
 
   return (
     <div className="mx-auto max-w-xl space-y-6">
@@ -96,8 +96,8 @@ export default function PersonalInfoForm({
                       type="file"
                       accept="image/*"
                       onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        fieldValues.onChange(file);
+                        const file = e.target.files?.[0]
+                        fieldValues.onChange(file)
                       }}
                       ref={photoInputRef}
                     />
@@ -106,9 +106,9 @@ export default function PersonalInfoForm({
                     variant={"secondary"}
                     type="button"
                     onClick={() => {
-                      fieldValues.onChange(null);
+                      fieldValues.onChange(null)
                       if (photoInputRef.current) {
-                        photoInputRef.current.value = "";
+                        photoInputRef.current.value = ""
                       }
                     }}
                   >
@@ -219,5 +219,5 @@ export default function PersonalInfoForm({
         </form>
       </Form>
     </div>
-  );
+  )
 }

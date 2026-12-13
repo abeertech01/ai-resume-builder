@@ -1,4 +1,4 @@
-import { SubscriptionLevel } from "./subscription";
+import { SubscriptionLevel } from "./subscription"
 
 export function canCreateResume(
   subscriptionLevel: SubscriptionLevel,
@@ -8,17 +8,17 @@ export function canCreateResume(
     free: 1,
     premium: 3,
     premium_plus: Infinity,
-  };
+  }
 
-  const maxResumes = maxResumeMap[subscriptionLevel];
+  const maxResumes = maxResumeMap[subscriptionLevel]
 
-  return currentResumeCount < maxResumes;
+  return currentResumeCount < maxResumes
 }
 
 export function canUseAITools(subscriptionLevel: SubscriptionLevel) {
-  return subscriptionLevel !== "free";
+  return subscriptionLevel !== "free"
 }
 
 export function canUseCustomizations(subscriptionLevel: SubscriptionLevel) {
-  return subscriptionLevel === "premium_plus";
+  return subscriptionLevel === "premium_plus"
 }

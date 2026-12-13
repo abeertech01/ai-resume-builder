@@ -1,7 +1,7 @@
-"use client";
+"use client"
 
-import LoadingButton from "@/components/LoadingButton";
-import { Button } from "@/components/ui/button";
+import LoadingButton from "@/components/LoadingButton"
+import { Button } from "@/components/ui/button"
 import {
   Dialog,
   DialogContent,
@@ -9,7 +9,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
+} from "@/components/ui/dialog"
 import {
   Form,
   FormControl,
@@ -17,45 +17,45 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { deleteAccount } from "@/features/auth/actions";
-import { deleteAccountSchema, DeleteAccountValues } from "@/lib/validation";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useTransition } from "react";
-import { useForm } from "react-hook-form";
+} from "@/components/ui/form"
+import { Input } from "@/components/ui/input"
+import { deleteAccount } from "@/features/auth/actions"
+import { deleteAccountSchema, DeleteAccountValues } from "@/lib/validation"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useTransition } from "react"
+import { useForm } from "react-hook-form"
 
 interface DeleteAccountDialogProps {
-  open: boolean;
-  onOpenChangeAction: (open: boolean) => void;
+  open: boolean
+  onOpenChangeAction: (open: boolean) => void
 }
 
 export default function DeleteAccountDialog({
   open,
   onOpenChangeAction,
 }: DeleteAccountDialogProps) {
-  const [isPending, startTransition] = useTransition();
+  const [isPending, startTransition] = useTransition()
 
   const form = useForm<DeleteAccountValues>({
     resolver: zodResolver(deleteAccountSchema),
     defaultValues: { password: "" },
-  });
+  })
 
   function onSubmit(values: DeleteAccountValues) {
     startTransition(async () => {
-      const result = await deleteAccount(values.password);
+      const result = await deleteAccount(values.password)
       if (result?.error) {
-        form.setError("password", { message: result.error });
+        form.setError("password", { message: result.error })
       }
-    });
+    })
   }
 
   return (
     <Dialog
       open={open}
       onOpenChange={(nextOpen) => {
-        onOpenChangeAction(nextOpen);
-        if (!nextOpen) form.reset();
+        onOpenChangeAction(nextOpen)
+        if (!nextOpen) form.reset()
       }}
     >
       <DialogContent>
@@ -102,5 +102,5 @@ export default function DeleteAccountDialog({
         </Form>
       </DialogContent>
     </Dialog>
-  );
+  )
 }

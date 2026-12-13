@@ -1,37 +1,37 @@
-import { Button } from "@/components/ui/button";
-import { Circle, Square, Squircle } from "lucide-react";
-import { FC } from "react";
-import { useSubscriptionLevel } from "../SubscriptionLevelProvider";
-import usePremiumModal from "@/hooks/usePremiumModal";
-import { canUseCustomizations } from "@/lib/permissions";
+import { Button } from "@/components/ui/button"
+import { Circle, Square, Squircle } from "lucide-react"
+import { FC } from "react"
+import { useSubscriptionLevel } from "../SubscriptionLevelProvider"
+import usePremiumModal from "@/hooks/usePremiumModal"
+import { canUseCustomizations } from "@/lib/permissions"
 
 export const BorderStyles = {
   SQUARE: "square",
   CIRCLE: "circle",
   SQUIRCLE: "squircle",
-};
+}
 
-const borderStyles = Object.values(BorderStyles);
+const borderStyles = Object.values(BorderStyles)
 
 interface ComponentProps {
-  borderStyle: string | undefined;
-  onChange: (borderStyle: string) => void;
+  borderStyle: string | undefined
+  onChange: (borderStyle: string) => void
 }
 
 const BorderStyleButton: FC<ComponentProps> = ({ borderStyle, onChange }) => {
-  const subscriptionLevel = useSubscriptionLevel();
+  const subscriptionLevel = useSubscriptionLevel()
 
-  const premiumModal = usePremiumModal();
+  const premiumModal = usePremiumModal()
 
   function handleClick() {
     if (!canUseCustomizations(subscriptionLevel)) {
-      premiumModal.openFor("premium_plus");
-      return;
+      premiumModal.openFor("premium_plus")
+      return
     }
 
-    const currentIndex = borderStyle ? borderStyles.indexOf(borderStyle) : 0;
-    const nextIndex = (currentIndex + 1) % borderStyles.length;
-    onChange(borderStyles[nextIndex]);
+    const currentIndex = borderStyle ? borderStyles.indexOf(borderStyle) : 0
+    const nextIndex = (currentIndex + 1) % borderStyles.length
+    onChange(borderStyles[nextIndex])
   }
 
   const Icon =
@@ -39,7 +39,7 @@ const BorderStyleButton: FC<ComponentProps> = ({ borderStyle, onChange }) => {
       ? Square
       : borderStyle === "circle"
         ? Circle
-        : Squircle;
+        : Squircle
 
   return (
     <Button
@@ -50,7 +50,7 @@ const BorderStyleButton: FC<ComponentProps> = ({ borderStyle, onChange }) => {
     >
       <Icon className="size-5" />
     </Button>
-  );
-};
+  )
+}
 
-export default BorderStyleButton;
+export default BorderStyleButton

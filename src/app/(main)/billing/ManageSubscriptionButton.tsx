@@ -1,25 +1,25 @@
-"use client";
+"use client"
 
-import LoadingButton from "@/components/LoadingButton";
-import { useState } from "react";
-import { toast } from "sonner";
-import { createCustomerPortalSession } from "./actions";
+import LoadingButton from "@/components/LoadingButton"
+import { useState } from "react"
+import { toast } from "sonner"
+import { createCustomerPortalSession } from "./actions"
 
 export default function ManageSubscriptionButton() {
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(false)
 
   async function handleClick() {
     try {
-      setLoading(true);
-      const redirectUrl = await createCustomerPortalSession();
-      window.location.href = redirectUrl;
+      setLoading(true)
+      const redirectUrl = await createCustomerPortalSession()
+      window.location.href = redirectUrl
     } catch (error) {
-      console.error(error);
+      console.error(error)
       toast.error("Something went wrong. Please try again.", {
         className: "bg-red-500 text-white",
-      });
+      })
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
   }
 
@@ -27,5 +27,5 @@ export default function ManageSubscriptionButton() {
     <LoadingButton onClick={handleClick} loading={loading}>
       Manage subscription
     </LoadingButton>
-  );
+  )
 }

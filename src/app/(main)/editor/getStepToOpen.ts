@@ -1,7 +1,7 @@
-import type { ResumeServerData } from "@/lib/types";
-import { STEP_KEYS, type StepKey } from "./stepKeys";
+import type { ResumeServerData } from "@/lib/types"
+import { STEP_KEYS, type StepKey } from "./stepKeys"
 
-const hasText = (value: string | null | undefined) => !!value?.trim();
+const hasText = (value: string | null | undefined) => !!value?.trim()
 
 // Which step should the editor open on for a saved resume? The first one
 // that isn't done yet, or the last step (Summary) if every step is.
@@ -20,7 +20,7 @@ export function getStepToOpen(resume: ResumeServerData): StepKey {
       hasText(exp.description) ||
       exp.startDate !== null ||
       exp.endDate !== null,
-  );
+  )
 
   const hasEducation = resume.educations.some(
     (edu) =>
@@ -28,7 +28,7 @@ export function getStepToOpen(resume: ResumeServerData): StepKey {
       hasText(edu.school) ||
       edu.startDate !== null ||
       edu.endDate !== null,
-  );
+  )
 
   const stepsInOrder: [StepKey, boolean][] = [
     [STEP_KEYS.generalInfo, hasText(resume.title)],
@@ -45,9 +45,9 @@ export function getStepToOpen(resume: ResumeServerData): StepKey {
     [STEP_KEYS.workExperience, hasWorkExperience],
     [STEP_KEYS.education, hasEducation],
     [STEP_KEYS.skills, resume.skills.some(hasText)],
-  ];
+  ]
 
-  const firstUnfinished = stepsInOrder.find(([, isDone]) => !isDone);
+  const firstUnfinished = stepsInOrder.find(([, isDone]) => !isDone)
 
-  return firstUnfinished ? firstUnfinished[0] : STEP_KEYS.summary;
+  return firstUnfinished ? firstUnfinished[0] : STEP_KEYS.summary
 }

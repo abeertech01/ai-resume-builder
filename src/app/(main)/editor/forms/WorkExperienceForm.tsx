@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button"
 import {
   Form,
   FormControl,
@@ -7,16 +7,16 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { EditorFormProps } from "@/lib/types";
-import { workExperienceSchema, WorkExperienceValues } from "@/lib/validation";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { debounce } from "lodash";
-import { GripHorizontal } from "lucide-react";
-import { useEffect, useRef } from "react";
-import { useFieldArray, useForm, UseFormReturn } from "react-hook-form";
+} from "@/components/ui/form"
+import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
+import { EditorFormProps } from "@/lib/types"
+import { workExperienceSchema, WorkExperienceValues } from "@/lib/validation"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { debounce } from "lodash"
+import { GripHorizontal } from "lucide-react"
+import { useEffect, useRef } from "react"
+import { useFieldArray, useForm, UseFormReturn } from "react-hook-form"
 import {
   closestCenter,
   DndContext,
@@ -25,18 +25,18 @@ import {
   PointerSensor,
   useSensor,
   useSensors,
-} from "@dnd-kit/core";
+} from "@dnd-kit/core"
 import {
   arrayMove,
   SortableContext,
   sortableKeyboardCoordinates,
   useSortable,
   verticalListSortingStrategy,
-} from "@dnd-kit/sortable";
-import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
-import { CSS } from "@dnd-kit/utilities";
-import { cn } from "@/lib/utils";
-import GenerateWorkExperienceButton from "./GenerateWorkExperienceButton";
+} from "@dnd-kit/sortable"
+import { restrictToVerticalAxis } from "@dnd-kit/modifiers"
+import { CSS } from "@dnd-kit/utilities"
+import { cn } from "@/lib/utils"
+import GenerateWorkExperienceButton from "./GenerateWorkExperienceButton"
 
 export default function WorkExperienceForm({
   resumeData,
@@ -47,21 +47,21 @@ export default function WorkExperienceForm({
     defaultValues: {
       workExperiences: resumeData.workExperiences || [],
     },
-  });
+  })
 
-  const lastValuesRef = useRef<string>("");
+  const lastValuesRef = useRef<string>("")
   useEffect(() => {
     const debouncedValidateAndUpdate = debounce(async () => {
-      const currentValues = form.getValues();
-      const currentString = JSON.stringify(currentValues);
+      const currentValues = form.getValues()
+      const currentString = JSON.stringify(currentValues)
 
-      if (currentString === lastValuesRef.current) return;
+      if (currentString === lastValuesRef.current) return
 
       // Run validation on entire form before updating state
-      const isValid = await form.trigger();
-      if (!isValid) return;
+      const isValid = await form.trigger()
+      if (!isValid) return
 
-      lastValuesRef.current = currentString;
+      lastValuesRef.current = currentString
 
       // Update your state here with latest valid values
       setResumeData({
@@ -69,39 +69,39 @@ export default function WorkExperienceForm({
         workExperiences:
           currentValues.workExperiences?.filter((exp) => exp !== undefined) ||
           [],
-      });
-    }, 500);
+      })
+    }, 500)
 
     const subscription = form.watch(() => {
-      debouncedValidateAndUpdate();
-    });
+      debouncedValidateAndUpdate()
+    })
 
     return () => {
-      subscription.unsubscribe();
-      debouncedValidateAndUpdate.cancel();
-    };
-  }, [form, resumeData, setResumeData]);
+      subscription.unsubscribe()
+      debouncedValidateAndUpdate.cancel()
+    }
+  }, [form, resumeData, setResumeData])
 
   const { fields, append, remove, move } = useFieldArray({
     control: form.control,
     name: "workExperiences",
-  });
+  })
 
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
     }),
-  );
+  )
 
   function handleDragEnd(event: DragEndEvent) {
-    const { active, over } = event;
+    const { active, over } = event
 
     if (over && active.id !== over.id) {
-      const oldIndex = fields.findIndex((field) => field.id === active.id);
-      const newIndex = fields.findIndex((field) => field.id === over.id);
-      move(oldIndex, newIndex);
-      return arrayMove(fields, oldIndex, newIndex);
+      const oldIndex = fields.findIndex((field) => field.id === active.id)
+      const newIndex = fields.findIndex((field) => field.id === over.id)
+      move(oldIndex, newIndex)
+      return arrayMove(fields, oldIndex, newIndex)
     }
   }
 
@@ -155,14 +155,14 @@ export default function WorkExperienceForm({
         </form>
       </Form>
     </div>
-  );
+  )
 }
 
 interface WorkExperienceItemProps {
-  id: string;
-  form: UseFormReturn<WorkExperienceValues>;
-  index: number;
-  remove: (index: number) => void;
+  id: string
+  form: UseFormReturn<WorkExperienceValues>
+  index: number
+  remove: (index: number) => void
 }
 
 function WorkExperienceItem({
@@ -178,7 +178,7 @@ function WorkExperienceItem({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id });
+  } = useSortable({ id })
 
   return (
     <div
@@ -206,7 +206,7 @@ function WorkExperienceItem({
       <div className="flex justify-center">
         <GenerateWorkExperienceButton
           onWorkExperienceGenerated={(exp) => {
-            form.setValue(`workExperiences.${index}`, exp);
+            form.setValue(`workExperiences.${index}`, exp)
           }}
         />
       </div>
@@ -294,5 +294,5 @@ function WorkExperienceItem({
         Remove
       </Button>
     </div>
-  );
+  )
 }

@@ -9,6 +9,7 @@ Things from this project worth putting on a resume or portfolio, or bringing up 
 **Resume bullet:** Replaced a third-party auth provider (Clerk) with a custom authentication system: Argon2id password hashing, hashed database-backed sessions, timing-safe login, and rate limiting.
 
 **Story:**
+
 - Passwords are hashed with **Argon2id** using OWASP's recommended parameters.
 - The session token is a random value in an `httpOnly` cookie. The database stores only its **SHA-256 hash**, so a leaked database can't be used to log in as anyone.
 - **Login is timing-safe.** When the email doesn't exist, login still checks the password against a dummy hash, so an attacker can't tell from the response time which emails are registered.
@@ -20,6 +21,7 @@ Things from this project worth putting on a resume or portfolio, or bringing up 
 **Resume bullet:** Upgraded a production Next.js app from 15 to 16 and moved every dependency to its latest major version (React 19, Prisma 7, Zod 4, Stripe 23, TypeScript 6). `npm audit` went from 26 vulnerabilities to 0.
 
 **Story:**
+
 - Each step was its own small commit, checked with `tsc`, lint and a production build before the next one.
 - APIs that changed were migrated, not just version-bumped (`middleware.ts` → `proxy.ts`, `next lint` → the ESLint CLI with a flat config, the deprecated Zod APIs → the new ones).
 - **Prisma 7 removed the Rust query engine.** On Prisma 6, production broke on Vercel because the Linux engine binary wasn't bundled into the serverless functions, which took two config workarounds to fix. Prisma 7 has no binary, so both workarounds were deleted.
@@ -30,6 +32,7 @@ Things from this project worth putting on a resume or portfolio, or bringing up 
 **Resume bullet:** Removed setState calls from `useEffect`, which caused an extra render, using React 19 patterns, and turned on the lint rule that blocks the pattern from coming back.
 
 **Story:**
+
 - **The problem:** calling `setState` inside `useEffect` makes React render, show the result on screen, run the effect, then render a second time. That's wasted work, and the stale first frame can briefly show on screen.
 - **Fixes:**
   - Adjust state during render instead. React throws away the first render before anything reaches the screen, so the screen updates once instead of twice.

@@ -1,14 +1,14 @@
-"use client";
+"use client"
 
-import { Button } from "@/components/ui/button";
-import usePremiumModal from "@/hooks/usePremiumModal";
+import { Button } from "@/components/ui/button"
+import usePremiumModal from "@/hooks/usePremiumModal"
 
 export default function GetSubscriptionButton() {
-  const premiumModal = usePremiumModal();
+  const premiumModal = usePremiumModal()
 
   return (
     <Button onClick={() => premiumModal.openFor("premium")} variant={"premium"}>
       Get Premium subscription
     </Button>
-  );
+  )
 }

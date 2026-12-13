@@ -1,26 +1,26 @@
-import { prisma } from "@/lib/prisma";
-import { resumeDataInclude } from "@/lib/types";
-import { getCurrentSession } from "@/features/auth/session";
-import { Metadata } from "next";
-import { redirect } from "next/navigation";
-import CreateResumeButton from "./CreateResumeButton";
-import ResumeItem from "./ResumeItem";
-import LocalResumeSync from "./LocalResumeSync";
-import { getUserSubscriptionLevel } from "@/lib/subscription";
-import { canCreateResume } from "@/lib/permissions";
+import { prisma } from "@/lib/prisma"
+import { resumeDataInclude } from "@/lib/types"
+import { getCurrentSession } from "@/features/auth/session"
+import { Metadata } from "next"
+import { redirect } from "next/navigation"
+import CreateResumeButton from "./CreateResumeButton"
+import ResumeItem from "./ResumeItem"
+import LocalResumeSync from "./LocalResumeSync"
+import { getUserSubscriptionLevel } from "@/lib/subscription"
+import { canCreateResume } from "@/lib/permissions"
 
 export const metadata: Metadata = {
   title: "Your Resumes",
-};
+}
 
 export default async function Page() {
-  const session = await getCurrentSession();
+  const session = await getCurrentSession()
 
   // The (main) layout no longer gates this centrally, since it allows
   // anonymous access to /editor — this page still requires an account.
-  if (!session) redirect("/sign-in");
+  if (!session) redirect("/sign-in")
 
-  const userId = session.user.id;
+  const userId = session.user.id
 
   const [resumes, totalCount, subscriptionLevel] = await Promise.all([
     prisma.resume.findMany({
@@ -38,9 +38,9 @@ export default async function Page() {
       },
     }),
     getUserSubscriptionLevel(userId),
-  ]);
+  ])
 
-  const canCreate = canCreateResume(subscriptionLevel, totalCount);
+  const canCreate = canCreateResume(subscriptionLevel, totalCount)
 
   return (
     <main className="mx-auto w-full max-w-7xl space-y-6 px-3 py-6">
@@ -60,5 +60,5 @@ export default async function Page() {
         ))}
       </div>
     </main>
-  );
+  )
 }

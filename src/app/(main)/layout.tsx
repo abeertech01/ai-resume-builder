@@ -1,15 +1,15 @@
-import PremiumModal from "@/components/premium/PremiumModal";
-import Navbar from "./Navbar";
-import { getCurrentSession } from "@/features/auth/session";
-import { getUserSubscriptionLevel } from "@/lib/subscription";
-import SubscriptionLevelProvider from "./SubscriptionLevelProvider";
+import PremiumModal from "@/components/premium/PremiumModal"
+import Navbar from "./Navbar"
+import { getCurrentSession } from "@/features/auth/session"
+import { getUserSubscriptionLevel } from "@/lib/subscription"
+import SubscriptionLevelProvider from "./SubscriptionLevelProvider"
 
 export default async function Layout({
   children,
 }: {
-  children: React.ReactNode;
+  children: React.ReactNode
 }) {
-  const session = await getCurrentSession();
+  const session = await getCurrentSession()
 
   // Anonymous visitors reach this layout only via /editor (see
   // proxy.ts's publicRoutes) to use their free-tier resume, stored
@@ -18,7 +18,7 @@ export default async function Layout({
   // longer enforces that centrally.
   const userSubscriptionLevel = session
     ? await getUserSubscriptionLevel(session.user.id)
-    : "free";
+    : "free"
 
   return (
     <SubscriptionLevelProvider userSubscriptionLevel={userSubscriptionLevel}>
@@ -38,5 +38,5 @@ export default async function Layout({
         <PremiumModal isLoggedIn={!!session} />
       </div>
     </SubscriptionLevelProvider>
-  );
+  )
 }

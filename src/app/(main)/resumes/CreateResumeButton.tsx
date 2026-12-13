@@ -1,20 +1,20 @@
-"use client";
+"use client"
 
-import { Button } from "@/components/ui/button";
-import usePremiumModal from "@/hooks/usePremiumModal";
-import { PlusSquare } from "lucide-react";
-import Link from "next/link";
-import { FC } from "react";
-import { useSubscriptionLevel } from "../SubscriptionLevelProvider";
+import { Button } from "@/components/ui/button"
+import usePremiumModal from "@/hooks/usePremiumModal"
+import { PlusSquare } from "lucide-react"
+import Link from "next/link"
+import { FC } from "react"
+import { useSubscriptionLevel } from "../SubscriptionLevelProvider"
 
 interface ComponentProps {
-  canCreate: boolean;
+  canCreate: boolean
 }
 
 const CreateResumeButton: FC<ComponentProps> = ({ canCreate }) => {
-  const subscriptionLevel = useSubscriptionLevel();
+  const subscriptionLevel = useSubscriptionLevel()
 
-  const premiumModal = usePremiumModal();
+  const premiumModal = usePremiumModal()
 
   if (canCreate) {
     return (
@@ -24,7 +24,7 @@ const CreateResumeButton: FC<ComponentProps> = ({ canCreate }) => {
           New resume
         </Link>
       </Button>
-    );
+    )
   }
 
   return (
@@ -42,7 +42,7 @@ const CreateResumeButton: FC<ComponentProps> = ({ canCreate }) => {
       <PlusSquare className="size-5" />
       New resume
     </Button>
-  );
-};
+  )
+}
 
-export default CreateResumeButton;
+export default CreateResumeButton

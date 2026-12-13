@@ -1,12 +1,12 @@
-import { FC, ComponentProps as ReactComponentProps } from "react";
-import { Button } from "@/components/ui/button";
-import { Loader2 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { FC, ComponentProps as ReactComponentProps } from "react"
+import { Button } from "@/components/ui/button"
+import { Loader2 } from "lucide-react"
+import { cn } from "@/lib/utils"
 
-type ButtonProps = ReactComponentProps<typeof Button>;
+type ButtonProps = ReactComponentProps<typeof Button>
 
 interface ComponentProps extends ButtonProps {
-  loading: boolean;
+  loading: boolean
 }
 
 const LoadingButton: FC<ComponentProps> = ({
@@ -24,7 +24,7 @@ const LoadingButton: FC<ComponentProps> = ({
       {loading && <Loader2 className="size-5 animate-spin" />}
       {props.children}
     </Button>
-  );
-};
+  )
+}
 
-export default LoadingButton;
+export default LoadingButton

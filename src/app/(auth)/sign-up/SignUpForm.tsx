@@ -1,6 +1,6 @@
-"use client";
+"use client"
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button"
 import {
   Form,
   FormControl,
@@ -8,22 +8,22 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { signUp } from "@/features/auth/actions";
-import { signUpSchema, SignUpValues } from "@/lib/validation";
-import { zodResolver } from "@hookform/resolvers/zod";
-import Link from "next/link";
-import { useState, useTransition } from "react";
-import { useForm } from "react-hook-form";
+} from "@/components/ui/form"
+import { Input } from "@/components/ui/input"
+import { signUp } from "@/features/auth/actions"
+import { signUpSchema, SignUpValues } from "@/lib/validation"
+import { zodResolver } from "@hookform/resolvers/zod"
+import Link from "next/link"
+import { useState, useTransition } from "react"
+import { useForm } from "react-hook-form"
 
 interface SignUpFormProps {
-  fromEditor?: boolean;
+  fromEditor?: boolean
 }
 
 export default function SignUpForm({ fromEditor }: SignUpFormProps) {
-  const [error, setError] = useState<string>();
-  const [isPending, startTransition] = useTransition();
+  const [error, setError] = useState<string>()
+  const [isPending, startTransition] = useTransition()
 
   const form = useForm<SignUpValues>({
     resolver: zodResolver(signUpSchema),
@@ -33,14 +33,14 @@ export default function SignUpForm({ fromEditor }: SignUpFormProps) {
       email: "",
       password: "",
     },
-  });
+  })
 
   function onSubmit(values: SignUpValues) {
-    setError(undefined);
+    setError(undefined)
     startTransition(async () => {
-      const result = await signUp(values);
-      if (result?.error) setError(result.error);
-    });
+      const result = await signUp(values)
+      if (result?.error) setError(result.error)
+    })
   }
 
   return (
@@ -124,5 +124,5 @@ export default function SignUpForm({ fromEditor }: SignUpFormProps) {
         </Link>
       </p>
     </div>
-  );
+  )
 }

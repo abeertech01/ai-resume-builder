@@ -1,16 +1,16 @@
-import useDimensions from "@/hooks/useDimensions";
-import { cn } from "@/lib/utils";
-import { ResumeValues } from "@/lib/validation";
-import Image from "next/image";
-import { FC, useEffect, useRef, useState } from "react";
-import { formatDate } from "date-fns";
-import { Badge } from "@/components/ui/badge";
-import { BorderStyles } from "@/app/(main)/editor/BorderStyleButton";
+import useDimensions from "@/hooks/useDimensions"
+import { cn } from "@/lib/utils"
+import { ResumeValues } from "@/lib/validation"
+import Image from "next/image"
+import { FC, useEffect, useRef, useState } from "react"
+import { formatDate } from "date-fns"
+import { Badge } from "@/components/ui/badge"
+import { BorderStyles } from "@/app/(main)/editor/BorderStyleButton"
 
 interface ComponentProps {
-  resumeData: ResumeValues;
-  contentRef?: React.Ref<HTMLDivElement>;
-  className?: string;
+  resumeData: ResumeValues
+  contentRef?: React.Ref<HTMLDivElement>
+  className?: string
 }
 
 const ResumePreview: FC<ComponentProps> = ({
@@ -18,9 +18,9 @@ const ResumePreview: FC<ComponentProps> = ({
   contentRef,
   className,
 }) => {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null)
 
-  const { width } = useDimensions(containerRef);
+  const { width } = useDimensions(containerRef)
 
   return (
     <div
@@ -45,13 +45,13 @@ const ResumePreview: FC<ComponentProps> = ({
         <SkillsSection resumeData={resumeData} />
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default ResumePreview;
+export default ResumePreview
 
 interface ResumeSectionProps {
-  resumeData: ResumeValues;
+  resumeData: ResumeValues
 }
 
 function PersonalInfoHeader({ resumeData }: ResumeSectionProps) {
@@ -66,31 +66,31 @@ function PersonalInfoHeader({ resumeData }: ResumeSectionProps) {
     email,
     colorHex,
     borderStyle,
-  } = resumeData;
+  } = resumeData
 
-  const [photoSrc, setPhotoSrc] = useState(photo instanceof File ? "" : photo);
+  const [photoSrc, setPhotoSrc] = useState(photo instanceof File ? "" : photo)
 
   // A removed photo (null) clears the image straight away, while rendering.
   // undefined (the file picker was cancelled) and a URL string keep the
   // current image; a new File is read by the effect below.
-  const [prevPhoto, setPrevPhoto] = useState(photo);
+  const [prevPhoto, setPrevPhoto] = useState(photo)
   if (photo !== prevPhoto) {
-    setPrevPhoto(photo);
-    if (photo === null) setPhotoSrc("");
+    setPrevPhoto(photo)
+    if (photo === null) setPhotoSrc("")
   }
 
   // Reading the file is asynchronous, so the image is updated from the
   // reader's callback. Aborting on change means a slow read of an older file
   // can't overwrite a newer one.
   useEffect(() => {
-    if (!(photo instanceof File)) return;
+    if (!(photo instanceof File)) return
 
-    const reader = new FileReader();
-    reader.onload = () => setPhotoSrc(reader.result as string);
-    reader.readAsDataURL(photo);
+    const reader = new FileReader()
+    reader.onload = () => setPhotoSrc(reader.result as string)
+    reader.readAsDataURL(photo)
 
-    return () => reader.abort();
-  }, [photo]);
+    return () => reader.abort()
+  }, [photo])
 
   return (
     <div className="flex items-center gap-6">
@@ -129,13 +129,13 @@ function PersonalInfoHeader({ resumeData }: ResumeSectionProps) {
         </p>
       </div>
     </div>
-  );
+  )
 }
 
 function SummarySection({ resumeData }: ResumeSectionProps) {
-  const { summary, colorHex } = resumeData;
+  const { summary, colorHex } = resumeData
 
-  if (!summary) return null;
+  if (!summary) return null
 
   return (
     <>
@@ -147,17 +147,17 @@ function SummarySection({ resumeData }: ResumeSectionProps) {
         <div className="text-sm whitespace-pre-line">{summary}</div>
       </div>
     </>
-  );
+  )
 }
 
 function WorkExperienceSection({ resumeData }: ResumeSectionProps) {
-  const { workExperiences, colorHex } = resumeData;
+  const { workExperiences, colorHex } = resumeData
 
   const workExperiencesNotEmpty = workExperiences?.filter(
     (exp) => Object.values(exp).filter(Boolean).length > 0,
-  );
+  )
 
-  if (!workExperiencesNotEmpty?.length) return null;
+  if (!workExperiencesNotEmpty?.length) return null
 
   return (
     <>
@@ -186,17 +186,17 @@ function WorkExperienceSection({ resumeData }: ResumeSectionProps) {
         ))}
       </div>
     </>
-  );
+  )
 }
 
 function EducationSection({ resumeData }: ResumeSectionProps) {
-  const { educations, colorHex } = resumeData;
+  const { educations, colorHex } = resumeData
 
   const educationsNotEmpty = educations?.filter(
     (edu) => Object.values(edu).filter(Boolean).length > 0,
-  );
+  )
 
-  if (!educationsNotEmpty) return null;
+  if (!educationsNotEmpty) return null
 
   return (
     <>
@@ -224,13 +224,13 @@ function EducationSection({ resumeData }: ResumeSectionProps) {
         ))}
       </div>
     </>
-  );
+  )
 }
 
 function SkillsSection({ resumeData }: ResumeSectionProps) {
-  const { skills, colorHex, borderStyle } = resumeData;
+  const { skills, colorHex, borderStyle } = resumeData
 
-  if (!skills?.length) return null;
+  if (!skills?.length) return null
 
   return (
     <>
@@ -260,5 +260,5 @@ function SkillsSection({ resumeData }: ResumeSectionProps) {
         </div>
       </div>
     </>
-  );
+  )
 }

@@ -5,16 +5,16 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form";
-import { Textarea } from "@/components/ui/textarea";
-import { EditorFormProps } from "@/lib/types";
-import { summarySchema, SummaryValues } from "@/lib/validation";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { debounce } from "lodash";
-import { useEffect, useRef } from "react";
-import { useForm } from "react-hook-form";
-import GenerateSummaryButton from "./GenerateSummaryButton";
-import useLatest from "@/hooks/useLatest";
+} from "@/components/ui/form"
+import { Textarea } from "@/components/ui/textarea"
+import { EditorFormProps } from "@/lib/types"
+import { summarySchema, SummaryValues } from "@/lib/validation"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { debounce } from "lodash"
+import { useEffect, useRef } from "react"
+import { useForm } from "react-hook-form"
+import GenerateSummaryButton from "./GenerateSummaryButton"
+import useLatest from "@/hooks/useLatest"
 
 export default function SummaryForm({
   resumeData,
@@ -25,32 +25,32 @@ export default function SummaryForm({
     defaultValues: {
       summary: resumeData.summary || "",
     },
-  });
+  })
 
-  const resumeDataRef = useLatest(resumeData);
-  const lastValuesRef = useRef({});
+  const resumeDataRef = useLatest(resumeData)
+  const lastValuesRef = useRef({})
   useEffect(() => {
     const debouncedValidateAndUpdate = debounce(async (values) => {
       const isSame =
-        JSON.stringify(values) === JSON.stringify(lastValuesRef.current);
-      if (isSame) return; // prevent re-triggering for the same values
+        JSON.stringify(values) === JSON.stringify(lastValuesRef.current)
+      if (isSame) return // prevent re-triggering for the same values
 
-      const isValid = await form.trigger();
-      if (!isValid) return;
+      const isValid = await form.trigger()
+      if (!isValid) return
 
-      lastValuesRef.current = values; // update last validated values
-      setResumeData({ ...resumeDataRef.current, ...values });
-    }, 500);
+      lastValuesRef.current = values // update last validated values
+      setResumeData({ ...resumeDataRef.current, ...values })
+    }, 500)
 
     const subscription = form.watch((values) => {
-      debouncedValidateAndUpdate(values);
-    });
+      debouncedValidateAndUpdate(values)
+    })
 
     return () => {
-      subscription.unsubscribe();
-      debouncedValidateAndUpdate.cancel();
-    };
-  }, [form, setResumeData, resumeDataRef]);
+      subscription.unsubscribe()
+      debouncedValidateAndUpdate.cancel()
+    }
+  }, [form, setResumeData, resumeDataRef])
 
   return (
     <div className="mx-auto max-w-xl space-y-6">
@@ -90,5 +90,5 @@ export default function SummaryForm({
         </form>
       </Form>
     </div>
-  );
+  )
 }

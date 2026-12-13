@@ -7,6 +7,6 @@ export const STEP_KEYS = {
   education: "education",
   skills: "skill",
   summary: "summary",
-} as const;
+} as const
 
-export type StepKey = (typeof STEP_KEYS)[keyof typeof STEP_KEYS];
+export type StepKey = (typeof STEP_KEYS)[keyof typeof STEP_KEYS]

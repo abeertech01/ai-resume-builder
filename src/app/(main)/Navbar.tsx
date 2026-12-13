@@ -1,14 +1,14 @@
-"use client";
+"use client"
 
-import Image from "next/image";
-import Link from "next/link";
-import logo from "@/assets/logo.png";
-import { CreditCard, LogOut, Trash2 } from "lucide-react";
-import ThemeToggle from "@/components/ThemeToggle";
-import { logOut } from "@/features/auth/actions";
-import type { User } from "@/generated/prisma/client";
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import Image from "next/image"
+import Link from "next/link"
+import logo from "@/assets/logo.png"
+import { CreditCard, LogOut, Trash2 } from "lucide-react"
+import ThemeToggle from "@/components/ThemeToggle"
+import { logOut } from "@/features/auth/actions"
+import type { User } from "@/generated/prisma/client"
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,24 +16,24 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import DeleteAccountDialog from "./DeleteAccountDialog";
+} from "@/components/ui/dropdown-menu"
+import DeleteAccountDialog from "./DeleteAccountDialog"
 
 interface NavbarProps {
-  user: Pick<User, "firstName" | "lastName" | "email"> | null;
+  user: Pick<User, "firstName" | "lastName" | "email"> | null
 }
 
 export default function Navbar({ user }: NavbarProps) {
-  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
 
   const displayName = user
     ? [user.firstName, user.lastName].filter(Boolean).join(" ") || user.email
-    : null;
+    : null
   const initials = user
     ? (
         (user.firstName?.[0] ?? user.email[0]) + (user.lastName?.[0] ?? "")
       ).toUpperCase()
-    : null;
+    : null
 
   return (
     <header className="shadow-sm">
@@ -81,8 +81,8 @@ export default function Navbar({ user }: NavbarProps) {
                 <DropdownMenuItem
                   variant="destructive"
                   onSelect={(e) => {
-                    e.preventDefault();
-                    setDeleteDialogOpen(true);
+                    e.preventDefault()
+                    setDeleteDialogOpen(true)
                   }}
                   className="flex items-center gap-2"
                 >
@@ -117,5 +117,5 @@ export default function Navbar({ user }: NavbarProps) {
         />
       )}
     </header>
-  );
+  )
 }

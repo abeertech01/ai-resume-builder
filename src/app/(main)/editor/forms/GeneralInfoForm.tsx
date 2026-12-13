@@ -1,6 +1,6 @@
-import { generalInfoSchema, GeneralInfoValues } from "@/lib/validation";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { generalInfoSchema, GeneralInfoValues } from "@/lib/validation"
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
 import {
   Form,
   FormControl,
@@ -9,12 +9,12 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { EditorFormProps } from "@/lib/types";
-import { useEffect, useRef } from "react";
-import { debounce } from "lodash";
-import useLatest from "@/hooks/useLatest";
+} from "@/components/ui/form"
+import { Input } from "@/components/ui/input"
+import { EditorFormProps } from "@/lib/types"
+import { useEffect, useRef } from "react"
+import { debounce } from "lodash"
+import useLatest from "@/hooks/useLatest"
 
 export default function GeneralInfoForm({
   resumeData,
@@ -26,32 +26,32 @@ export default function GeneralInfoForm({
       title: resumeData.title || "",
       description: resumeData.description || "",
     },
-  });
+  })
 
-  const resumeDataRef = useLatest(resumeData);
-  const lastValuesRef = useRef({});
+  const resumeDataRef = useLatest(resumeData)
+  const lastValuesRef = useRef({})
   useEffect(() => {
     const debouncedValidateAndUpdate = debounce(async (values) => {
       const isSame =
-        JSON.stringify(values) === JSON.stringify(lastValuesRef.current);
-      if (isSame) return; // prevent re-triggering for the same values
+        JSON.stringify(values) === JSON.stringify(lastValuesRef.current)
+      if (isSame) return // prevent re-triggering for the same values
 
-      const isValid = await form.trigger();
-      if (!isValid) return;
+      const isValid = await form.trigger()
+      if (!isValid) return
 
-      lastValuesRef.current = values; // update last validated values
-      setResumeData({ ...resumeDataRef.current, ...values });
-    }, 500);
+      lastValuesRef.current = values // update last validated values
+      setResumeData({ ...resumeDataRef.current, ...values })
+    }, 500)
 
     const subscription = form.watch((values) => {
-      debouncedValidateAndUpdate(values);
-    });
+      debouncedValidateAndUpdate(values)
+    })
 
     return () => {
-      subscription.unsubscribe();
-      debouncedValidateAndUpdate.cancel();
-    };
-  }, [form, setResumeData, resumeDataRef]);
+      subscription.unsubscribe()
+      debouncedValidateAndUpdate.cancel()
+    }
+  }, [form, setResumeData, resumeDataRef])
 
   return (
     <div className="mx-auto max-w-xl space-y-6">
@@ -96,5 +96,5 @@ export default function GeneralInfoForm({
         </form>
       </Form>
     </div>
-  );
+  )
 }

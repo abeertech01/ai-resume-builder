@@ -209,10 +209,10 @@ production.
 
 - Homepage URL: your site. Callback URL:
   `http://localhost:3000/api/auth/github/callback`.
-- Recommended: a **second** OAuth App for production
-  (`https://ai-resume-builder-eight-kappa.vercel.app/api/auth/github/callback`)
-  so the secret on your laptop and the secret in Vercel are different. (GitHub
-  allows up to 10 callback URLs per app, so a single app also works.)
+- Production needs a **second** OAuth App
+  (`https://ai-resume-builder-eight-kappa.vercel.app/api/auth/github/callback`):
+  a GitHub OAuth App has only one callback URL. Its ID and secret go into
+  Vercel's Production env vars (which hold the localhost app's values for now).
 
 Put the four values in your local `.env` **additively** (new lines only — never
 edit or delete existing ones; `.env` is not branch-scoped):

@@ -1,16 +1,16 @@
-import { EditorFormProps } from "@/lib/types";
-import GeneralInfoForm from "./forms/GeneralInfoForm";
-import PersonalInfoForm from "./forms/PersonalInfoForm";
-import WorkExperienceForm from "./forms/WorkExperienceForm";
-import EducationForm from "./forms/EducationForm";
-import SkillsForm from "./forms/SkillsForm";
-import SummaryForm from "./forms/SummaryForm";
-import { STEP_KEYS } from "./stepKeys";
+import { EditorFormProps } from "@/lib/types"
+import GeneralInfoForm from "./forms/GeneralInfoForm"
+import PersonalInfoForm from "./forms/PersonalInfoForm"
+import WorkExperienceForm from "./forms/WorkExperienceForm"
+import EducationForm from "./forms/EducationForm"
+import SkillsForm from "./forms/SkillsForm"
+import SummaryForm from "./forms/SummaryForm"
+import { STEP_KEYS } from "./stepKeys"
 
 export const steps: {
-  title: string;
-  component: React.ComponentType<EditorFormProps>;
-  key: string;
+  title: string
+  component: React.ComponentType<EditorFormProps>
+  key: string
 }[] = [
   {
     title: "General Info",
@@ -42,4 +42,4 @@ export const steps: {
     component: SummaryForm,
     key: STEP_KEYS.summary,
   },
-];
+]
