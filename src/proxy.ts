@@ -10,6 +10,9 @@ const publicRoutes = [
   // Anonymous visitors can build one free-tier resume, stored in their
   // browser, without an account — see PLAN-anonymous-resume.md.
   "/editor",
+  // OAuth: the provider sends users back before they have a session.
+  "/api/auth",
+  "/link-account",
 ]
 
 function isPublicRoute(pathname: string) {

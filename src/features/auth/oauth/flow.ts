@@ -131,3 +131,36 @@ export function statesMatch(
   const b = Buffer.from(received)
   return a.length === b.length && timingSafeEqual(a, b)
 }
+
+// --- Pending-link cookie ---------------------
+// Carries the /link-account token from the callback to that page.
+
+const PENDING_LINK_COOKIE = "oauth_pending"
+
+const pendingLinkCookieOptions = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "lax",
+  path: "/link-account", // only sent to that page and its server actions
+} as const
+
+export async function setPendingLinkCookie(token: string) {
+  const cookieStore = await cookies()
+  cookieStore.set(PENDING_LINK_COOKIE, token, {
+    ...pendingLinkCookieOptions,
+    maxAge: FLOW_COOKIE_MAX_AGE,
+  })
+}
+
+export async function getPendingLinkCookie() {
+  const cookieStore = await cookies()
+  return cookieStore.get(PENDING_LINK_COOKIE)?.value
+}
+
+export async function clearPendingLinkCookie() {
+  const cookieStore = await cookies()
+  cookieStore.set(PENDING_LINK_COOKIE, "", {
+    ...pendingLinkCookieOptions,
+    maxAge: 0,
+  })
+}
