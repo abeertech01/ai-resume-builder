@@ -303,7 +303,7 @@ Vercel needs all four set for **Production and Preview** before this branch
 builds there (t3-env validates at build time). Preview URLs change per deploy,
 so OAuth itself will only be testable on `localhost` and production.
 
-### 4. OAuth core (pure functions, no routes yet)
+### ✅ 4. OAuth core (pure functions, no routes yet)
 
 New `src/features/auth/oauth/`:
 
@@ -324,7 +324,7 @@ Verify: a throwaway script checks `codeChallengeFor` against the RFC 7636
 Appendix B vector (verifier `dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk` →
 challenge `E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM`); `tsc` clean.
 
-### 5. Account resolution — the security-critical step
+### ✅ 5. Account resolution — the security-critical step
 
 `src/features/auth/oauth/accounts.ts` — `resolveOAuthUser(provider, profile)`:
 
