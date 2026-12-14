@@ -1,7 +1,7 @@
+import "server-only"
 import { prisma } from "@/lib/prisma"
 import stripe from "@/lib/stripe"
 import { del } from "@vercel/blob"
-import "server-only"
 
 // Everything needed to remove a user for good. Used by deleteAccount and by
 // "This account isn't mine" on /link-account.
