@@ -16,6 +16,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import Link from "next/link"
 import { useState, useTransition } from "react"
 import { useForm } from "react-hook-form"
+import OAuthButtons from "../OAuthButtons"
 
 interface SignUpFormProps {
   fromEditor?: boolean
@@ -55,6 +56,7 @@ export default function SignUpForm({ fromEditor }: SignUpFormProps) {
             : "Start building your resume for free"}
         </p>
       </div>
+      <OAuthButtons />
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3">
           {error && <p className="text-sm text-destructive">{error}</p>}

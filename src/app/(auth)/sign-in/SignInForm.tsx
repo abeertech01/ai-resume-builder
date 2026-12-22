@@ -16,13 +16,18 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import Link from "next/link"
 import { useState, useTransition } from "react"
 import { useForm } from "react-hook-form"
+import OAuthButtons from "../OAuthButtons"
 
 interface SignInFormProps {
   redirectTo?: string
+  initialError?: string
 }
 
-export default function SignInForm({ redirectTo }: SignInFormProps) {
-  const [error, setError] = useState<string>()
+export default function SignInForm({
+  redirectTo,
+  initialError,
+}: SignInFormProps) {
+  const [error, setError] = useState<string | undefined>(initialError)
   const [isPending, startTransition] = useTransition()
 
   const form = useForm<LogInValues>({
@@ -49,9 +54,10 @@ export default function SignInForm({ redirectTo }: SignInFormProps) {
           Welcome back, enter your details
         </p>
       </div>
+      {error && <p className="text-sm text-destructive">{error}</p>}
+      <OAuthButtons />
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3">
-          {error && <p className="text-sm text-destructive">{error}</p>}
           <FormField
             control={form.control}
             name="email"
@@ -83,6 +89,9 @@ export default function SignInForm({ redirectTo }: SignInFormProps) {
           </Button>
         </form>
       </Form>
+      <p className="text-center text-xs text-muted-foreground">
+        Signed up with Google or GitHub? Use that button above.
+      </p>
       <p className="text-center text-sm text-muted-foreground">
         Don&apos;t have an account?{" "}
         <Link href="/sign-up" className="underline">
