@@ -7,6 +7,8 @@ const OAUTH_ERRORS: Record<string, string> = {
   email_unverified:
     "Your Google or GitHub account has no verified email address.",
   rate_limited: "Too many attempts. Please wait a few minutes and try again.",
+  link_expired:
+    "That took too long. Please continue with Google or GitHub again.",
 }
 
 interface PageProps {

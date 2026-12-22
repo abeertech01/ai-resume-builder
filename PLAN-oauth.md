@@ -383,7 +383,7 @@ unverified provider email refused. Delete the test rows afterwards.
 Verify: full round-trip in a browser with your own Google account, then GitHub;
 confirm the callback isn't bounced by the proxy.
 
-### 7. UI
+### ✅ 7. UI
 
 - New `OAuthButtons` component: "Continue with Google" / "Continue with
   GitHub" (plain `<a>`; inline SVG logos — `lucide-react` 1 has no brand icons,
@@ -391,9 +391,12 @@ confirm the callback isn't bounced by the proxy.
   existing shadcn `Button` (outline) and theme tokens so light/dark both work.
 - Add to `SignInForm.tsx` and `SignUpForm.tsx`. Both are the same buttons —
   OAuth doesn't distinguish sign-up from log-in.
-- `sign-in/page.tsx` and `sign-up/page.tsx` read `searchParams.error` and show a
-  message from a fixed map (`oauth_denied`, `oauth_failed`, `email_unverified`,
-  `rate_limited`). Keep the existing `from=editor` copy on sign-up.
+- `sign-in/page.tsx` reads `searchParams.error` and shows a message from a
+  fixed map (`oauth_denied`, `oauth_failed`, `email_unverified`,
+  `rate_limited`). Only sign-in: every OAuth failure redirects there, never to
+  `/sign-up`. Keep the existing `from=editor` copy on sign-up.
+- Known limitation: OAuth always lands on `/resumes`, so the proxy's
+  `?redirect=` is ignored for OAuth logins.
 - Static hint under the password form: "Signed up with Google or GitHub? Use
   that button instead." The password-login error stays generic — a conditional
   hint would reveal which emails are registered.
@@ -402,7 +405,8 @@ confirm the callback isn't bounced by the proxy.
 
 `src/app/(auth)/link-account/page.tsx` + two server actions:
 
-- No valid `oauth_pending` cookie / row → redirect to `/sign-in?error=oauth_failed`.
+- No valid `oauth_pending` cookie / row → redirect to `/sign-in?error=link_expired`
+  (a new message in the sign-in error map).
 - Shows _"An account with a@x.com already exists."_ and two choices:
   - **"I have the password"** → password field → `confirmLinkWithPassword`.
     Wrong → error message, stay on the page.
