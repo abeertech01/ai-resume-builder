@@ -7,6 +7,10 @@ const publicRoutes = [
   "/sign-in",
   "/sign-up",
   "/api/stripe-webhook",
+  // Legal pages: Google's consent screen links to them, so anyone must be
+  // able to read them without an account.
+  "/tos",
+  "/privacy",
   // Anonymous visitors can build one free-tier resume, stored in their
   // browser, without an account — see PLAN-anonymous-resume.md.
   "/editor",
