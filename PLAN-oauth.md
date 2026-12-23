@@ -464,7 +464,14 @@ page no longer contains the hash.
   users by provider ID (not email) and the `/link-account` flow that blocks
   email pre-hijacking.
 
-### 11. Ship (each item needs your go-ahead in the moment)
+### ✅ 11. Ship (each item needs your go-ahead in the moment)
+
+Done 2026-12-23. Both providers reuse their dev client, with the production
+callback added next to localhost. Google needed a privacy policy URL before
+it would let the app leave Testing, so `/privacy` was added and `/tos` and
+`/privacy` were made public in the proxy. Merged to `main`. Google and
+GitHub login confirmed on the live site. The schema matches the DB, and no
+throwaway OAuth users were left (the step 9 tests deleted their own).
 
 1. Create the production Google client and GitHub OAuth App (step 0 details).
 2. Add the four env vars to Vercel — **Production and Preview**.
