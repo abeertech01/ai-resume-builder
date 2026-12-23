@@ -120,7 +120,7 @@ export async function logOut() {
 }
 
 export async function deleteAccount(
-  password: string,
+  confirmation: string,
 ): Promise<AuthActionResult> {
   const session = await getCurrentSession()
 
@@ -128,19 +128,14 @@ export async function deleteAccount(
     throw new Error("Unauthorized")
   }
 
-  // Temporary: OAuth-only accounts get their
-  // own confirmation in step 9.
-  if (!session.user.passwordHash) {
-    return { error: "Account deletion isn't available for this account yet." }
-  }
+  const { passwordHash, email } = session.user
 
-  const validPassword = await verifyPassword(
-    session.user.passwordHash,
-    password,
-  )
-
-  if (!validPassword) {
-    return { error: "Incorrect password." }
+  if (passwordHash) {
+    if (!(await verifyPassword(passwordHash, confirmation))) {
+      return { error: "Incorrect password." }
+    }
+  } else if (confirmation.trim().toLowerCase() !== email) {
+    return { error: "That doesn't match your email." }
   }
 
   await deleteUserAndData(session.user.id)

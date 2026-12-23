@@ -401,7 +401,7 @@ confirm the callback isn't bounced by the proxy.
   that button instead." The password-login error stays generic — a conditional
   hint would reveal which emails are registered.
 
-### 8. Link-account page
+### ✅ 8. Link-account page
 
 `src/app/(auth)/link-account/page.tsx` + two server actions:
 

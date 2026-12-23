@@ -30,6 +30,7 @@ export default async function Layout({
                   firstName: session.user.firstName,
                   lastName: session.user.lastName,
                   email: session.user.email,
+                  hasPassword: !!session.user.passwordHash,
                 }
               : null
           }
