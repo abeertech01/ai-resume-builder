@@ -1,10 +1,10 @@
-import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
-import { ResumeServerData } from "./types";
-import { ResumeValues } from "./validation";
+import { clsx, type ClassValue } from "clsx"
+import { twMerge } from "tailwind-merge"
+import { ResumeServerData } from "./types"
+import { ResumeValues } from "./validation"
 
 export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
+  return twMerge(clsx(inputs))
 }
 
 export function fileReplacer(key: unknown, value: unknown) {
@@ -15,7 +15,7 @@ export function fileReplacer(key: unknown, value: unknown) {
         type: value.type,
         lastModified: value.lastModified,
       }
-    : value;
+    : value
 }
 
 export function mapToResumeValues(data: ResumeServerData): ResumeValues {
@@ -48,5 +48,5 @@ export function mapToResumeValues(data: ResumeServerData): ResumeValues {
     borderStyle: data.borderStyle,
     colorHex: data.colorHex,
     summary: data.summary || undefined,
-  };
+  }
 }

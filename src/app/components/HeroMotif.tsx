@@ -1,27 +1,27 @@
-"use client";
+"use client"
 
-import Image from "next/image";
-import { Check } from "lucide-react";
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
-import resumePreview from "@/assets/ai-resume-preview.jpg";
-import { cn } from "@/lib/utils";
+import Image from "next/image"
+import { Check } from "lucide-react"
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react"
+import resumePreview from "@/assets/ai-resume-preview.jpg"
+import { cn } from "@/lib/utils"
 
-const MAX_TILT_DEG = 9;
+const MAX_TILT_DEG = 9
 // Distance (px) from the motif's center at which the tilt maxes out.
-const TILT_RANGE_PX = 500;
+const TILT_RANGE_PX = 500
 
-const RING_RADIUS = 17;
-const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
-const ATS_SCORE = 92;
+const RING_RADIUS = 17
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS
+const ATS_SCORE = 92
 
 const cardClass =
-  "rounded-xl bg-white/90 shadow-lg shadow-black/10 ring-1 ring-black/5 backdrop-blur-sm dark:bg-neutral-900/90 dark:ring-white/10";
+  "rounded-xl bg-white/90 shadow-lg shadow-black/10 ring-1 ring-black/5 backdrop-blur-sm dark:bg-neutral-900/90 dark:ring-white/10"
 
 interface Drift {
-  x?: number;
-  y?: number;
-  duration: number;
-  delay: number;
+  x?: number
+  y?: number
+  duration: number
+  delay: number
 }
 
 // The outer element only sets the card's depth (translateZ) so it takes
@@ -34,17 +34,17 @@ function Floating({
   drift,
   children,
 }: {
-  className: string;
-  depth: number;
-  drift: Drift;
-  children: ReactNode;
+  className: string
+  depth: number
+  drift: Drift
+  children: ReactNode
 }) {
   const driftStyle = {
     "--drift-x": `${drift.x ?? 0}px`,
     "--drift-y": `${drift.y ?? 0}px`,
     "--drift-duration": `${drift.duration}s`,
     "--drift-delay": `${drift.delay}s`,
-  } as CSSProperties;
+  } as CSSProperties
 
   return (
     <div
@@ -56,53 +56,53 @@ function Floating({
         {children}
       </div>
     </div>
-  );
+  )
 }
 
 export default function HeroMotif() {
-  const anchorRef = useRef<HTMLDivElement>(null);
-  const stageRef = useRef<HTMLDivElement>(null);
+  const anchorRef = useRef<HTMLDivElement>(null)
+  const stageRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    const anchor = anchorRef.current;
-    const stage = stageRef.current;
-    if (!anchor || !stage) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const anchor = anchorRef.current
+    const stage = stageRef.current
+    if (!anchor || !stage) return
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
 
-    let frame = 0;
-    const clamp = (value: number) => Math.max(-1, Math.min(1, value));
+    let frame = 0
+    const clamp = (value: number) => Math.max(-1, Math.min(1, value))
 
     function tiltTo(x: number, y: number) {
-      stage!.style.transform = `rotateX(${(-y * MAX_TILT_DEG).toFixed(2)}deg) rotateY(${(x * MAX_TILT_DEG).toFixed(2)}deg)`;
+      stage!.style.transform = `rotateX(${(-y * MAX_TILT_DEG).toFixed(2)}deg) rotateY(${(x * MAX_TILT_DEG).toFixed(2)}deg)`
     }
 
     function onPointerMove(event: PointerEvent) {
-      if (event.pointerType !== "mouse") return;
-      cancelAnimationFrame(frame);
+      if (event.pointerType !== "mouse") return
+      cancelAnimationFrame(frame)
       frame = requestAnimationFrame(() => {
-        const rect = anchor!.getBoundingClientRect();
-        const dx = event.clientX - (rect.left + rect.width / 2);
-        const dy = event.clientY - (rect.top + rect.height / 2);
-        tiltTo(clamp(dx / TILT_RANGE_PX), clamp(dy / TILT_RANGE_PX));
-      });
+        const rect = anchor!.getBoundingClientRect()
+        const dx = event.clientX - (rect.left + rect.width / 2)
+        const dy = event.clientY - (rect.top + rect.height / 2)
+        tiltTo(clamp(dx / TILT_RANGE_PX), clamp(dy / TILT_RANGE_PX))
+      })
     }
 
     function onPointerLeave() {
-      cancelAnimationFrame(frame);
-      tiltTo(0, 0);
+      cancelAnimationFrame(frame)
+      tiltTo(0, 0)
     }
 
-    window.addEventListener("pointermove", onPointerMove);
-    document.documentElement.addEventListener("pointerleave", onPointerLeave);
+    window.addEventListener("pointermove", onPointerMove)
+    document.documentElement.addEventListener("pointerleave", onPointerLeave)
     return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("pointermove", onPointerMove);
+      cancelAnimationFrame(frame)
+      window.removeEventListener("pointermove", onPointerMove)
       document.documentElement.removeEventListener(
         "pointerleave",
         onPointerLeave,
-      );
-    };
-  }, []);
+      )
+    }
+  }, [])
 
   return (
     // Everything inside is scaled together by --s (smaller on phones,
@@ -240,5 +240,5 @@ export default function HeroMotif() {
         </div>
       </div>
     </div>
-  );
+  )
 }

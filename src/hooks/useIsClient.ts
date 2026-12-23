@@ -1,7 +1,7 @@
-import { useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react"
 
 function subscribe() {
-  return () => {};
+  return () => {}
 }
 
 // False on the server and during hydration, true once the component is running
@@ -13,5 +13,5 @@ export default function useIsClient() {
     subscribe,
     () => true,
     () => false,
-  );
+  )
 }

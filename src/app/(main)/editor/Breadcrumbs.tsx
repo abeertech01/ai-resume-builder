@@ -5,13 +5,13 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
-import { FC, Fragment } from "react";
-import { steps } from "./steps";
+} from "@/components/ui/breadcrumb"
+import { FC, Fragment } from "react"
+import { steps } from "./steps"
 
 interface ComponentProps {
-  currentStep: string;
-  setCurrentStep: (step: string) => void;
+  currentStep: string
+  setCurrentStep: (step: string) => void
 }
 
 const Breadcrumbs: FC<ComponentProps> = ({ currentStep, setCurrentStep }) => {
@@ -38,7 +38,7 @@ const Breadcrumbs: FC<ComponentProps> = ({ currentStep, setCurrentStep }) => {
         </BreadcrumbList>
       </Breadcrumb>
     </div>
-  );
-};
+  )
+}
 
-export default Breadcrumbs;
+export default Breadcrumbs

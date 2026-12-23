@@ -1,21 +1,21 @@
-"use client";
+"use client"
 
-import { ResumeValues } from "@/lib/validation";
-import { useSearchParams } from "next/navigation";
-import { Dispatch, SetStateAction, useState } from "react";
-import Breadcrumbs from "./Breadcrumbs";
-import Footer from "./Footer";
-import { steps } from "./steps";
-import ResumePreviewSection from "./ResumePreviewSection";
-import { cn } from "@/lib/utils";
-import useUnloadWarning from "@/hooks/useUnloadWarning";
+import { ResumeValues } from "@/lib/validation"
+import { useSearchParams } from "next/navigation"
+import { Dispatch, SetStateAction, useState } from "react"
+import Breadcrumbs from "./Breadcrumbs"
+import Footer from "./Footer"
+import { steps } from "./steps"
+import ResumePreviewSection from "./ResumePreviewSection"
+import { cn } from "@/lib/utils"
+import useUnloadWarning from "@/hooks/useUnloadWarning"
 
 interface ResumeEditorFormProps {
-  resumeData: ResumeValues;
-  setResumeData: Dispatch<SetStateAction<ResumeValues>>;
-  isSaving: boolean;
-  hasUnsavedChanges: boolean;
-  isAnonymous: boolean;
+  resumeData: ResumeValues
+  setResumeData: Dispatch<SetStateAction<ResumeValues>>
+  isSaving: boolean
+  hasUnsavedChanges: boolean
+  isAnonymous: boolean
 }
 
 export default function ResumeEditorForm({
@@ -25,23 +25,23 @@ export default function ResumeEditorForm({
   hasUnsavedChanges,
   isAnonymous,
 }: ResumeEditorFormProps) {
-  const searchParams = useSearchParams();
+  const searchParams = useSearchParams()
 
-  const [showSmResumePreview, setShowSmResumePreview] = useState(false);
+  const [showSmResumePreview, setShowSmResumePreview] = useState(false)
 
-  useUnloadWarning(hasUnsavedChanges);
+  useUnloadWarning(hasUnsavedChanges)
 
-  const currentStep = searchParams.get("step") || steps[0].key;
+  const currentStep = searchParams.get("step") || steps[0].key
 
   function setStep(key: string) {
-    const newSearchParams = new URLSearchParams(searchParams);
-    newSearchParams.set("step", key);
-    window.history.pushState(null, "", `?${newSearchParams.toString()}`);
+    const newSearchParams = new URLSearchParams(searchParams)
+    newSearchParams.set("step", key)
+    window.history.pushState(null, "", `?${newSearchParams.toString()}`)
   }
 
   const FormComponent = steps.find(
     (step) => step.key === currentStep,
-  )?.component;
+  )?.component
 
   return (
     <div className="flex grow flex-col">
@@ -85,5 +85,5 @@ export default function ResumeEditorForm({
         isAnonymous={isAnonymous}
       />
     </div>
-  );
+  )
 }

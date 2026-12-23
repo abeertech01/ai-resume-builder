@@ -1,14 +1,14 @@
-import ResumePreview from "@/components/ResumePreview";
-import { ResumeValues } from "@/lib/validation";
-import { FC } from "react";
-import ColorPicker from "./forms/ColorPicker";
-import BorderStyleButton from "./BorderStyleButton";
-import { cn } from "@/lib/utils";
+import ResumePreview from "@/components/ResumePreview"
+import { ResumeValues } from "@/lib/validation"
+import { FC } from "react"
+import ColorPicker from "./forms/ColorPicker"
+import BorderStyleButton from "./BorderStyleButton"
+import { cn } from "@/lib/utils"
 
 interface ComponentProps {
-  resumeData: ResumeValues;
-  setResumeData: (data: ResumeValues) => void;
-  className?: string;
+  resumeData: ResumeValues
+  setResumeData: (data: ResumeValues) => void
+  className?: string
 }
 
 const ResumePreviewSection: FC<ComponentProps> = ({
@@ -41,7 +41,7 @@ const ResumePreviewSection: FC<ComponentProps> = ({
         />
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default ResumePreviewSection;
+export default ResumePreviewSection

@@ -1,8 +1,8 @@
-import { Metadata } from "next";
+import { Metadata } from "next"
 
 export const metadata: Metadata = {
   title: "Terms of Service",
-};
+}
 
 export default function Page() {
   return (
@@ -169,5 +169,5 @@ export default function Page() {
         understood, and agree to these Terms of Service.
       </p>
     </main>
-  );
+  )
 }

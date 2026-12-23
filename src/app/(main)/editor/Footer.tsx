@@ -1,16 +1,16 @@
-import { Button } from "@/components/ui/button";
-import Link from "next/link";
-import { steps } from "./steps";
-import { FileUserIcon, PenLineIcon } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button"
+import Link from "next/link"
+import { steps } from "./steps"
+import { FileUserIcon, PenLineIcon } from "lucide-react"
+import { cn } from "@/lib/utils"
 
 interface FooterProps {
-  currentStep: string;
-  setCurrentStep: (step: string) => void;
-  showSmResumePreview: boolean;
-  setShowSmResumePreview: (show: boolean) => void;
-  isSaving: boolean;
-  isAnonymous: boolean;
+  currentStep: string
+  setCurrentStep: (step: string) => void
+  showSmResumePreview: boolean
+  setShowSmResumePreview: (show: boolean) => void
+  isSaving: boolean
+  isAnonymous: boolean
 }
 
 export default function Footer({
@@ -23,11 +23,11 @@ export default function Footer({
 }: FooterProps) {
   const previousStep = steps.find(
     (_, index) => steps[index + 1]?.key === currentStep,
-  )?.key;
+  )?.key
 
   const nextStep = steps.find(
     (_, index) => steps[index - 1]?.key === currentStep,
-  )?.key;
+  )?.key
 
   return (
     <footer className="w-full border-t px-3 py-5">
@@ -95,5 +95,5 @@ export default function Footer({
         </div>
       </div>
     </footer>
-  );
+  )
 }

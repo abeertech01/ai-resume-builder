@@ -1,19 +1,19 @@
-import Image from "next/image";
-import Link from "next/link";
-import { Check } from "lucide-react";
-import logo from "@/assets/logo.png";
-import { Button } from "@/components/ui/button";
-import GetStartedBtn from "./components/GetStartedBtn";
-import HeroMotif from "./components/HeroMotif";
-import ThemeToggle from "@/components/ThemeToggle";
-import { getCurrentSession } from "@/features/auth/session";
-import { redirect } from "next/navigation";
+import Image from "next/image"
+import Link from "next/link"
+import { Check } from "lucide-react"
+import logo from "@/assets/logo.png"
+import { Button } from "@/components/ui/button"
+import GetStartedBtn from "./components/GetStartedBtn"
+import HeroMotif from "./components/HeroMotif"
+import ThemeToggle from "@/components/ThemeToggle"
+import { getCurrentSession } from "@/features/auth/session"
+import { redirect } from "next/navigation"
 
 export default async function Home() {
-  const session = await getCurrentSession();
+  const session = await getCurrentSession()
 
   if (session) {
-    redirect("/resumes");
+    redirect("/resumes")
   }
 
   return (
@@ -80,5 +80,5 @@ export default async function Home() {
         </div>
       </div>
     </main>
-  );
+  )
 }

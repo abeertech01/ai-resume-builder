@@ -1,21 +1,21 @@
-"use client";
+"use client"
 
-import ResumePreview from "@/components/ResumePreview";
-import { Button } from "@/components/ui/button";
+import ResumePreview from "@/components/ResumePreview"
+import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { ResumeServerData } from "@/lib/types";
-import { mapToResumeValues } from "@/lib/utils";
-import { formatDate } from "date-fns";
-import { Download, MoreVertical, Printer, Trash2 } from "lucide-react";
-import Link from "next/link";
-import { FC, useRef, useState, useTransition } from "react";
-import { toast } from "sonner";
-import { deleteResume } from "./actions";
+} from "@/components/ui/dropdown-menu"
+import { ResumeServerData } from "@/lib/types"
+import { mapToResumeValues } from "@/lib/utils"
+import { formatDate } from "date-fns"
+import { Download, MoreVertical, Printer, Trash2 } from "lucide-react"
+import Link from "next/link"
+import { FC, useRef, useState, useTransition } from "react"
+import { toast } from "sonner"
+import { deleteResume } from "./actions"
 import {
   Dialog,
   DialogContent,
@@ -23,27 +23,27 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import LoadingButton from "@/components/LoadingButton";
-import { useReactToPrint } from "react-to-print";
-import { getStepToOpen } from "../editor/getStepToOpen";
+} from "@/components/ui/dialog"
+import LoadingButton from "@/components/LoadingButton"
+import { useReactToPrint } from "react-to-print"
+import { getStepToOpen } from "../editor/getStepToOpen"
 
 interface ComponentProps {
-  resume: ResumeServerData;
+  resume: ResumeServerData
 }
 
 const ResumeItem: FC<ComponentProps> = ({ resume }) => {
-  const contentRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null)
 
   const reactToPrintFn = useReactToPrint({
     contentRef,
     documentTitle: resume.title || "Resume",
-  });
+  })
 
-  const wasUpdated = resume.updatedAt !== resume.createdAt;
+  const wasUpdated = resume.updatedAt !== resume.createdAt
 
   // Open on the first step that isn't done yet, not always the first one.
-  const editorHref = `/editor?resumeId=${resume.id}&step=${getStepToOpen(resume)}`;
+  const editorHref = `/editor?resumeId=${resume.id}&step=${getStepToOpen(resume)}`
 
   return (
     <div className="group relative rounded-lg border border-transparent bg-secondary p-3 transition-colors hover:border-border">
@@ -87,16 +87,16 @@ const ResumeItem: FC<ComponentProps> = ({ resume }) => {
       </Button>
       <MoreMenu resumeId={resume.id} onPrintClick={reactToPrintFn} />
     </div>
-  );
-};
+  )
+}
 
 interface MoreMenuProps {
-  resumeId: string;
-  onPrintClick: () => void;
+  resumeId: string
+  onPrintClick: () => void
 }
 
 function MoreMenu({ resumeId, onPrintClick }: MoreMenuProps) {
-  const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
+  const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false)
 
   return (
     <>
@@ -133,13 +133,13 @@ function MoreMenu({ resumeId, onPrintClick }: MoreMenuProps) {
         onOpenChange={setShowDeleteConfirmation}
       />
     </>
-  );
+  )
 }
 
 interface DeleteConfirmationProps {
-  resumeId: string;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+  resumeId: string
+  open: boolean
+  onOpenChange: (open: boolean) => void
 }
 
 function DeleteConfirmationDialog({
@@ -147,20 +147,20 @@ function DeleteConfirmationDialog({
   open,
   onOpenChange,
 }: DeleteConfirmationProps) {
-  const [isPending, startTransition] = useTransition();
+  const [isPending, startTransition] = useTransition()
 
   async function handleDelete() {
     startTransition(async () => {
       try {
-        await deleteResume(resumeId);
-        onOpenChange(false);
+        await deleteResume(resumeId)
+        onOpenChange(false)
       } catch (error) {
-        console.error(error);
+        console.error(error)
         toast.error("Something went wrong. Please try again later.", {
           className: "bg-red-500 text-white",
-        });
+        })
       }
-    });
+    })
   }
 
   return (
@@ -187,7 +187,7 @@ function DeleteConfirmationDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  );
+  )
 }
 
-export default ResumeItem;
+export default ResumeItem

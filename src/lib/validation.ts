@@ -1,13 +1,13 @@
-import { z } from "zod";
+import { z } from "zod"
 
-export const optionalString = z.string().trim().optional().or(z.literal(""));
+export const optionalString = z.string().trim().optional().or(z.literal(""))
 
 export const generalInfoSchema = z.object({
   title: optionalString,
   description: optionalString,
-});
+})
 
-export type GeneralInfoValues = z.infer<typeof generalInfoSchema>;
+export type GeneralInfoValues = z.infer<typeof generalInfoSchema>
 
 export const personalInfoSchema = z.object({
   photo: z
@@ -28,9 +28,9 @@ export const personalInfoSchema = z.object({
   country: optionalString,
   phone: optionalString,
   email: optionalString,
-});
+})
 
-export type PersonalInfoValues = z.infer<typeof personalInfoSchema>;
+export type PersonalInfoValues = z.infer<typeof personalInfoSchema>
 
 export const workExperienceSchema = z.object({
   workExperiences: z
@@ -44,13 +44,13 @@ export const workExperienceSchema = z.object({
       }),
     )
     .optional(),
-});
+})
 
-export type WorkExperienceValues = z.infer<typeof workExperienceSchema>;
+export type WorkExperienceValues = z.infer<typeof workExperienceSchema>
 
 export type WorkExperience = NonNullable<
   z.infer<typeof workExperienceSchema>["workExperiences"]
->[number];
+>[number]
 
 export const educationSchema = z.object({
   educations: z
@@ -63,21 +63,21 @@ export const educationSchema = z.object({
       }),
     )
     .optional(),
-});
+})
 
-export type EducationValues = z.infer<typeof educationSchema>;
+export type EducationValues = z.infer<typeof educationSchema>
 
 export const skillsSchema = z.object({
   skills: z.array(z.string().trim()).optional(),
-});
+})
 
-export type SkillValues = z.infer<typeof skillsSchema>;
+export type SkillValues = z.infer<typeof skillsSchema>
 
 export const summarySchema = z.object({
   summary: optionalString,
-});
+})
 
-export type SummaryValues = z.infer<typeof summarySchema>;
+export type SummaryValues = z.infer<typeof summarySchema>
 
 export const resumeSchema = z.object({
   ...generalInfoSchema.shape,
@@ -88,12 +88,12 @@ export const resumeSchema = z.object({
   ...summarySchema.shape,
   colorHex: optionalString,
   borderStyle: optionalString,
-});
+})
 
 export type ResumeValues = Omit<z.infer<typeof resumeSchema>, "photo"> & {
-  id?: string;
-  photo?: File | string | null;
-};
+  id?: string
+  photo?: File | string | null
+}
 
 export const generateWorkExperienceSchema = z.object({
   description: z
@@ -101,11 +101,11 @@ export const generateWorkExperienceSchema = z.object({
     .trim()
     .min(1, "Required")
     .min(20, "Must be at least 20 characters"),
-});
+})
 
 export type GenerateWorkExperienceInput = z.infer<
   typeof generateWorkExperienceSchema
->;
+>
 
 // Lowercased so "Foo@x.com" and "foo@x.com" are treated as the same address —
 // otherwise they'd create (or look up) two different accounts.
@@ -114,35 +114,35 @@ const emailField = z
   .trim()
   .toLowerCase()
   .min(1, "Required")
-  .pipe(z.email("Invalid email address"));
+  .pipe(z.email("Invalid email address"))
 
 export const signUpSchema = z.object({
   firstName: z.string().trim().min(1, "Required"),
   lastName: z.string().trim().min(1, "Required"),
   email: emailField,
   password: z.string().min(8, "Must be at least 8 characters").max(255),
-});
+})
 
-export type SignUpValues = z.infer<typeof signUpSchema>;
+export type SignUpValues = z.infer<typeof signUpSchema>
 
 export const logInSchema = z.object({
   email: emailField,
   password: z.string().min(1, "Required"),
-});
+})
 
-export type LogInValues = z.infer<typeof logInSchema>;
+export type LogInValues = z.infer<typeof logInSchema>
 
 export const deleteAccountSchema = z.object({
-  password: z.string().min(1, "Required"),
-});
+  confirmation: z.string().min(1, "Required"),
+})
 
-export type DeleteAccountValues = z.infer<typeof deleteAccountSchema>;
+export type DeleteAccountValues = z.infer<typeof deleteAccountSchema>
 
 export const generateSummarySchema = z.object({
   jobTitle: optionalString,
   ...workExperienceSchema.shape,
   ...educationSchema.shape,
   ...skillsSchema.shape,
-});
+})
 
-export type GenerateSummaryInput = z.infer<typeof generateSummarySchema>;
+export type GenerateSummaryInput = z.infer<typeof generateSummarySchema>

@@ -23,7 +23,7 @@ Build and download professional resumes instantly using AI.
 - [Tailwind CSS](https://tailwindcss.com/)
 - [Shadcn UI](https://ui.shadcn.com/)
 - [Prisma ORM](https://www.prisma.io/)
-- Custom email/password authentication (Argon2id password hashing, DB-backed sessions)
+- Custom authentication: email/password (Argon2id password hashing, DB-backed sessions) plus Google and GitHub login (OAuth 2.0 with PKCE, no auth library)
 - [Stripe](https://stripe.com/) for payments
 - [Gemini API](https://ai.google.dev/) for AI content generation
 

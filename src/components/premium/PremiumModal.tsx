@@ -1,23 +1,23 @@
-"use client";
+"use client"
 
-import { useState } from "react";
-import Link from "next/link";
+import { useState } from "react"
+import Link from "next/link"
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Check } from "lucide-react";
-import { Button } from "../ui/button";
-import usePremiumModal from "@/hooks/usePremiumModal";
-import { toast } from "sonner";
-import { createCheckoutSession } from "./actions";
-import { env } from "@/env";
-import { cn } from "@/lib/utils";
+} from "@/components/ui/dialog"
+import { Check } from "lucide-react"
+import { Button } from "../ui/button"
+import usePremiumModal from "@/hooks/usePremiumModal"
+import { toast } from "sonner"
+import { createCheckoutSession } from "./actions"
+import { env } from "@/env"
+import { cn } from "@/lib/utils"
 
-const premiumFeatures = ["AI tools", "Up to 3 resumes"];
-const premiumPlusFeatures = ["Infinite resumes", "Design Customizations"];
+const premiumFeatures = ["AI tools", "Up to 3 resumes"]
+const premiumPlusFeatures = ["Infinite resumes", "Design Customizations"]
 
 interface PremiumModalProps {
   // Anonymous visitors (building a resume without an account, see
@@ -25,30 +25,30 @@ interface PremiumModalProps {
   // real account to attach the subscription to, so for them the buttons
   // below go to sign-up instead of Stripe — otherwise createCheckoutSession
   // would just throw "Unauthorized" and they'd see a generic error.
-  isLoggedIn: boolean;
+  isLoggedIn: boolean
 }
 
 const PremiumModal = ({ isLoggedIn }: PremiumModalProps) => {
-  const { open, minimumPlan, close } = usePremiumModal();
+  const { open, minimumPlan, close } = usePremiumModal()
 
   // When only Premium Plus unlocks what the user tried to use, offering
   // plain Premium next to it would be misleading, so it's left out.
-  const onlyPremiumPlus = minimumPlan === "premium_plus";
+  const onlyPremiumPlus = minimumPlan === "premium_plus"
 
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(false)
 
   async function handlePremiumClick(priceId: string) {
     try {
-      setLoading(true);
-      const redirectUrl = await createCheckoutSession(priceId);
-      window.location.href = redirectUrl;
+      setLoading(true)
+      const redirectUrl = await createCheckoutSession(priceId)
+      window.location.href = redirectUrl
     } catch (error) {
-      console.error(error);
+      console.error(error)
       toast.error("Something went wrong. Please try again later.", {
         className: "bg-red-500 text-white",
-      });
+      })
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
   }
 
@@ -57,7 +57,7 @@ const PremiumModal = ({ isLoggedIn }: PremiumModalProps) => {
       open={open}
       onOpenChange={(open) => {
         if (!loading && !open) {
-          close();
+          close()
         }
       }}
     >
@@ -154,7 +154,7 @@ const PremiumModal = ({ isLoggedIn }: PremiumModalProps) => {
         </div>
       </DialogContent>
     </Dialog>
-  );
-};
+  )
+}
 
-export default PremiumModal;
+export default PremiumModal

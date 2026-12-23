@@ -1,15 +1,15 @@
-"use client";
+"use client"
 
-import { Button } from "@/components/ui/button";
-import { getUserCount } from "./actions";
-import { useRouter } from "next/navigation";
-import { toast } from "sonner";
+import { Button } from "@/components/ui/button"
+import { getUserCount } from "./actions"
+import { useRouter } from "next/navigation"
+import { toast } from "sonner"
 
 export default function GetStartedBtn() {
-  const router = useRouter();
+  const router = useRouter()
 
   const getStartedBtn = async () => {
-    const userCount = await getUserCount();
+    const userCount = await getUserCount()
 
     if (userCount >= 20) {
       toast.info("The Developer limited the user number!!", {
@@ -19,11 +19,11 @@ export default function GetStartedBtn() {
           backgroundColor: "rgb(0, 117, 149)",
           color: "white",
         },
-      });
+      })
     }
 
-    router.push("/editor");
-  };
+    router.push("/editor")
+  }
 
   return (
     <Button
@@ -34,5 +34,5 @@ export default function GetStartedBtn() {
     >
       Get started, it&apos;s free
     </Button>
-  );
+  )
 }

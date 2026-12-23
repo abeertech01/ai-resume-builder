@@ -1,44 +1,44 @@
-import useDebounce from "@/hooks/useDebounce";
-import { LocalPhotoTooLargeError, writeLocalResume } from "@/lib/localResume";
-import { fileReplacer } from "@/lib/utils";
-import { ResumeValues } from "@/lib/validation";
-import { useEffect, useState } from "react";
-import { toast } from "sonner";
+import useDebounce from "@/hooks/useDebounce"
+import { LocalPhotoTooLargeError, writeLocalResume } from "@/lib/localResume"
+import { fileReplacer } from "@/lib/utils"
+import { ResumeValues } from "@/lib/validation"
+import { useEffect, useState } from "react"
+import { toast } from "sonner"
 
 export default function useLocalAutoSaveResume(resumeData: ResumeValues) {
-  const debouncedResumeData = useDebounce(resumeData, 800);
+  const debouncedResumeData = useDebounce(resumeData, 800)
 
   const [lastSavedData, setLastSavedData] = useState(
     structuredClone(resumeData),
-  );
+  )
 
-  const [isSaving, setIsSaving] = useState(false);
-  const [isError, setIsError] = useState(false);
+  const [isSaving, setIsSaving] = useState(false)
+  const [isError, setIsError] = useState(false)
 
   // New edits clear a previous save error so autosave tries again. Done while
   // rendering, not in an effect, so the save effect below already sees the
   // reset value instead of needing an extra render.
   const [prevDebouncedData, setPrevDebouncedData] =
-    useState(debouncedResumeData);
+    useState(debouncedResumeData)
   if (debouncedResumeData !== prevDebouncedData) {
-    setPrevDebouncedData(debouncedResumeData);
-    setIsError(false);
+    setPrevDebouncedData(debouncedResumeData)
+    setIsError(false)
   }
 
   useEffect(() => {
     async function save() {
       try {
-        setIsSaving(true);
-        setIsError(false);
+        setIsSaving(true)
+        setIsError(false)
 
-        const newData = structuredClone(debouncedResumeData);
+        const newData = structuredClone(debouncedResumeData)
 
-        await writeLocalResume(newData);
+        await writeLocalResume(newData)
 
-        setLastSavedData(newData);
+        setLastSavedData(newData)
       } catch (error) {
-        setIsError(true);
-        console.error(error);
+        setIsError(true)
+        console.error(error)
         toast.error("Something went wrong while saving your resume.", {
           description:
             error instanceof LocalPhotoTooLargeError
@@ -47,27 +47,27 @@ export default function useLocalAutoSaveResume(resumeData: ResumeValues) {
           action: {
             label: "Retry",
             onClick: () => {
-              save(); // call your save function here
+              save() // call your save function here
             },
           },
-        });
+        })
       } finally {
-        setIsSaving(false);
+        setIsSaving(false)
       }
     }
 
     const hasUnsavedChanges =
       JSON.stringify(debouncedResumeData, fileReplacer) !==
-      JSON.stringify(lastSavedData, fileReplacer);
+      JSON.stringify(lastSavedData, fileReplacer)
 
     if (hasUnsavedChanges && debouncedResumeData && !isSaving && !isError) {
-      save();
+      save()
     }
-  }, [debouncedResumeData, isSaving, lastSavedData, isError]);
+  }, [debouncedResumeData, isSaving, lastSavedData, isError])
 
   return {
     isSaving,
     hasUnsavedChanges:
       JSON.stringify(resumeData) !== JSON.stringify(lastSavedData),
-  };
+  }
 }

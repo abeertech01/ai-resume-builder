@@ -1,22 +1,22 @@
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button"
 import {
   GenerateWorkExperienceInput,
   generateWorkExperienceSchema,
   WorkExperience,
-} from "@/lib/validation";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { WandSparklesIcon } from "lucide-react";
-import { FC, useState } from "react";
-import { useForm } from "react-hook-form";
-import { generateWorkExperience } from "./actions";
-import { toast } from "sonner";
+} from "@/lib/validation"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { WandSparklesIcon } from "lucide-react"
+import { FC, useState } from "react"
+import { useForm } from "react-hook-form"
+import { generateWorkExperience } from "./actions"
+import { toast } from "sonner"
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
+} from "@/components/ui/dialog"
 import {
   Form,
   FormControl,
@@ -24,25 +24,25 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form";
-import { Textarea } from "@/components/ui/textarea";
-import LoadingButton from "@/components/LoadingButton";
-import { useSubscriptionLevel } from "../../SubscriptionLevelProvider";
-import usePremiumModal from "@/hooks/usePremiumModal";
-import { canUseAITools } from "@/lib/permissions";
+} from "@/components/ui/form"
+import { Textarea } from "@/components/ui/textarea"
+import LoadingButton from "@/components/LoadingButton"
+import { useSubscriptionLevel } from "../../SubscriptionLevelProvider"
+import usePremiumModal from "@/hooks/usePremiumModal"
+import { canUseAITools } from "@/lib/permissions"
 
 interface ComponentProps {
-  onWorkExperienceGenerated: (workExperience: WorkExperience) => void;
+  onWorkExperienceGenerated: (workExperience: WorkExperience) => void
 }
 
 const GenerateWorkExperienceButton: FC<ComponentProps> = ({
   onWorkExperienceGenerated,
 }) => {
-  const subscriptionLevel = useSubscriptionLevel();
+  const subscriptionLevel = useSubscriptionLevel()
 
-  const premiumModal = usePremiumModal();
+  const premiumModal = usePremiumModal()
 
-  const [showInputDialog, setShowInputDialog] = useState(false);
+  const [showInputDialog, setShowInputDialog] = useState(false)
 
   return (
     <>
@@ -51,10 +51,10 @@ const GenerateWorkExperienceButton: FC<ComponentProps> = ({
         type="button"
         onClick={() => {
           if (!canUseAITools(subscriptionLevel)) {
-            premiumModal.openFor("premium");
-            return;
+            premiumModal.openFor("premium")
+            return
           }
-          setShowInputDialog(true);
+          setShowInputDialog(true)
         }}
       >
         <WandSparklesIcon className="size-4" />
@@ -64,18 +64,18 @@ const GenerateWorkExperienceButton: FC<ComponentProps> = ({
         open={showInputDialog}
         onOpenChange={setShowInputDialog}
         onWorkExperienceGenerated={(workExperience) => {
-          onWorkExperienceGenerated(workExperience);
-          setShowInputDialog(false);
+          onWorkExperienceGenerated(workExperience)
+          setShowInputDialog(false)
         }}
       />
     </>
-  );
-};
+  )
+}
 
 interface InputDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onWorkExperienceGenerated: (workExperience: WorkExperience) => void;
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  onWorkExperienceGenerated: (workExperience: WorkExperience) => void
 }
 
 function InputDialog({
@@ -88,15 +88,15 @@ function InputDialog({
     defaultValues: {
       description: "",
     },
-  });
+  })
 
   async function onSubmit(input: GenerateWorkExperienceInput) {
     try {
-      const response = await generateWorkExperience(input);
-      onWorkExperienceGenerated(response);
+      const response = await generateWorkExperience(input)
+      onWorkExperienceGenerated(response)
     } catch (error) {
-      console.error(error);
-      toast.error("Something went wrong. Please try again.");
+      console.error(error)
+      toast.error("Something went wrong. Please try again.")
     }
   }
 
@@ -136,7 +136,7 @@ function InputDialog({
         </Form>
       </DialogContent>
     </Dialog>
-  );
+  )
 }
 
-export default GenerateWorkExperienceButton;
+export default GenerateWorkExperienceButton

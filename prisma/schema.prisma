@@ -11,7 +11,7 @@ model User {
   id String @id @default(cuid())
 
   email         String    @unique
-  passwordHash  String
+  passwordHash  String? // null = OAuth-only account (no password)
   emailVerified DateTime?
 
   firstName String?
@@ -22,9 +22,11 @@ model User {
   // deleted), so a resubscribing user reuses the same Stripe customer.
   stripeCustomerId String?
 
-  resumes      Resume[]
-  subscription UserSubscription?
-  sessions     Session[]
+  resumes           Resume[]
+  subscription      UserSubscription?
+  sessions          Session[]
+  oauthAccounts     OAuthAccount[]
+  oauthPendingLinks OAuthPendingLink[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -135,4 +137,35 @@ model RateLimitAttempt {
 
   @@index([key, createdAt])
   @@map("rate_limit_attempts")
+}
+
+// One row per linked Google/GitHub login. We recognize people by 
+//the provider's userID, never by email, because emails can change there.
+model OAuthAccount {
+  provider          String // "google" | "github"
+  providerAccountId String // Google's `sub`, GitHub's numeric user id
+  userId            String
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt         DateTime @default(now())
+
+  @@id([provider, providerAccountId])
+  @@index([userId])
+  @@map("oauth_accounts")
+}
+
+// A provider login waiting for the user's answer on /link-account
+// (its email matched an account whose email was never verified).
+model OAuthPendingLink {
+  id                String   @id // SHA-256 hash of the cookie token
+  provider          String
+  providerAccountId String
+  userId            String // the existing account that matched by email
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  firstName         String? // profile, used if they choose "isn't mine"
+  lastName          String?
+  imageUrl          String?
+  expiresAt         DateTime
+
+  @@index([userId])
+  @@map("oauth_pending_links")
 }

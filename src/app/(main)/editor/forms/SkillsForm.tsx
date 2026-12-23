@@ -6,15 +6,15 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form";
-import { Textarea } from "@/components/ui/textarea";
-import { EditorFormProps } from "@/lib/types";
-import { skillsSchema, SkillValues } from "@/lib/validation";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { debounce } from "lodash";
-import { useEffect, useRef } from "react";
-import { useForm } from "react-hook-form";
-import useLatest from "@/hooks/useLatest";
+} from "@/components/ui/form"
+import { Textarea } from "@/components/ui/textarea"
+import { EditorFormProps } from "@/lib/types"
+import { skillsSchema, SkillValues } from "@/lib/validation"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { debounce } from "lodash"
+import { useEffect, useRef } from "react"
+import { useForm } from "react-hook-form"
+import useLatest from "@/hooks/useLatest"
 
 export default function SkillsForm({
   resumeData,
@@ -25,21 +25,21 @@ export default function SkillsForm({
     defaultValues: {
       skills: resumeData.skills || [],
     },
-  });
+  })
 
-  const resumeDataRef = useLatest(resumeData);
-  const lastValuesRef = useRef({});
+  const resumeDataRef = useLatest(resumeData)
+  const lastValuesRef = useRef({})
   useEffect(() => {
     const debouncedValidateAndUpdate = debounce(
       async (values: { skills?: (string | undefined)[] }) => {
         const isSame =
-          JSON.stringify(values) === JSON.stringify(lastValuesRef.current);
-        if (isSame) return; // prevent re-triggering for the same values
+          JSON.stringify(values) === JSON.stringify(lastValuesRef.current)
+        if (isSame) return // prevent re-triggering for the same values
 
-        const isValid = await form.trigger();
-        if (!isValid) return;
+        const isValid = await form.trigger()
+        if (!isValid) return
 
-        lastValuesRef.current = values; // update last validated values
+        lastValuesRef.current = values // update last validated values
         setResumeData({
           ...resumeDataRef.current,
           skills:
@@ -47,20 +47,20 @@ export default function SkillsForm({
               ?.filter((skill): skill is string => skill !== undefined)
               .map((skill) => skill.trim())
               .filter((skill) => skill !== "") || [],
-        });
+        })
       },
       500,
-    );
+    )
 
     const subscription = form.watch((values) => {
-      debouncedValidateAndUpdate(values);
-    });
+      debouncedValidateAndUpdate(values)
+    })
 
     return () => {
-      subscription.unsubscribe();
-      debouncedValidateAndUpdate.cancel();
-    };
-  }, [form, setResumeData, resumeDataRef]);
+      subscription.unsubscribe()
+      debouncedValidateAndUpdate.cancel()
+    }
+  }, [form, setResumeData, resumeDataRef])
 
   return (
     <div className="mx-auto max-w-xl space-y-6">
@@ -81,8 +81,8 @@ export default function SkillsForm({
                     {...field}
                     placeholder="e.g. React.js, Node.js, graphic design, ..."
                     onChange={(e) => {
-                      const skills = e.target.value.split(",");
-                      field.onChange(skills);
+                      const skills = e.target.value.split(",")
+                      field.onChange(skills)
                     }}
                   />
                 </FormControl>
@@ -96,5 +96,5 @@ export default function SkillsForm({
         </form>
       </Form>
     </div>
-  );
+  )
 }
