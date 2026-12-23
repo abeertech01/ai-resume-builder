@@ -435,7 +435,7 @@ Verify: delete an OAuth-only test account end to end; delete a password
 account still works with the password; view-source / RSC payload on a logged-in
 page no longer contains the hash.
 
-### 10. Verification pass
+### ✅ 10. Verification pass
 
 - `npx tsc --noEmit`, `npm run lint`, `npm run build`.
 - Manual matrix, both providers where it applies:
