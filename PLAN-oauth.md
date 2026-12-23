@@ -419,7 +419,7 @@ confirm the callback isn't bounced by the proxy.
 
 Verify: both paths in the browser with a throwaway password account.
 
-### 9. Fallout of passwordless accounts
+### ✅ 9. Fallout of passwordless accounts
 
 - `deleteAccount` (`actions.ts`): if `passwordHash` is null, require the typed
   account email instead of a password (decision B). Otherwise unchanged.

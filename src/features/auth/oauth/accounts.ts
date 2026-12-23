@@ -119,6 +119,10 @@ async function resolveOnce(
   // Don't link. Save a pending note and ask on /link-account.
   const pendingToken = generatePendingToken()
 
+  // Remove old notes nobody finished, so the table doesn't grow forever.
+  await prisma.oAuthPendingLink.deleteMany({
+    where: { expiresAt: { lt: new Date() } },
+  })
   await prisma.oAuthPendingLink.create({
     data: {
       id: await hashPendingToken(pendingToken),
