@@ -118,7 +118,7 @@ export default function Page() {
       <h2 className="text-xl font-semibold">9. Contact Us</h2>
       <p>
         If you have any questions about this policy, please contact us at
-        abdulahaadabeer5@gmail.com.
+        abeer.technology@gmail.com.
       </p>
     </main>
   )
