@@ -1,4 +1,5 @@
 import { Metadata } from "next"
+import Link from "next/link"
 
 export const metadata: Metadata = {
   title: "Terms of Service",
@@ -9,7 +10,7 @@ export default function Page() {
     <main className="mx-auto max-w-prose space-y-6 p-3 py-6">
       <h1 className="text-center text-2xl font-bold">Terms of Service</h1>
       <p className="text-center text-sm text-muted-foreground">
-        Effective Date: Oct 31, 2024
+        Effective Date: Dec 24, 2026
       </p>
       <p>
         Welcome to AI Resume Builder. These Terms of Service (&quot;Terms&quot;)
@@ -119,7 +120,10 @@ export default function Page() {
       </p>
       <h2 className="text-xl font-semibold">11. Privacy Policy</h2>
       <p>
-        Your privacy is important to us. Please review our Privacy Policy [link]
+        Your privacy is important to us. Please review our{" "}
+        <Link href="/privacy" className="underline">
+          Privacy Policy
+        </Link>{" "}
         to understand how we collect, use, and protect your personal
         information.
       </p>
@@ -145,24 +149,17 @@ export default function Page() {
         including loss of profits, data, or business opportunities, arising out
         of or related to your use of the Service.
       </p>
-      <h2 className="text-xl font-semibold">15. Governing Law</h2>
-      <p>
-        These Terms are governed by and construed in accordance with the laws of
-        [Insert Jurisdiction], without regard to its conflict of law provisions.
-        Any disputes arising from these Terms will be subject to the exclusive
-        jurisdiction of the courts located in [Insert Location].
-      </p>
-      <h2 className="text-xl font-semibold">16. Changes to the Terms</h2>
+      <h2 className="text-xl font-semibold">15. Changes to the Terms</h2>
       <p>
         We may update these Terms from time to time. Any changes will be posted
         on this page, and the &quot;Effective Date&quot; will be updated
         accordingly. Your continued use of the Service after the changes take
         effect will constitute your acceptance of the new Terms.
       </p>
-      <h2 className="text-xl font-semibold">17. Contact Us</h2>
+      <h2 className="text-xl font-semibold">16. Contact Us</h2>
       <p>
         If you have any questions about these Terms, please contact us at
-        [Insert Contact Information].
+        abeer.technology@gmail.com.
       </p>
       <p>
         By using AI Resume Builder, you acknowledge that you have read,
